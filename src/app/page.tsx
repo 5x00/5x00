@@ -1,19 +1,64 @@
-import { ScrollCheck } from "./scroll-check";
+import { BoardGrid } from "@/components/board/BoardGrid";
+import { ThemeToggle } from "./_dev/theme-toggle";
+import { BreakpointBadge } from "./_dev/breakpoint-badge";
 
-// Temporary Phase 1.1 test page: proves Lenis + ScrollTrigger share the GSAP
-// ticker. Replaced by the grid test page in Phase 1.2.
+// Temporary Phase 1.2 test page: the board grid at every breakpoint, in both
+// themes. Phase 2.1 replaces it with the real hero.
+
+function Tile({ className = "" }: { className?: string }) {
+  return <div className={`aspect-square w-3/5 bg-ink/15 ${className}`} />;
+}
+
 export default function Home() {
   return (
     <main className="flex-1">
-      <ScrollCheck />
-      {Array.from({ length: 5 }, (_, i) => (
-        <section
-          key={i}
-          className="flex h-screen items-center justify-center border-b border-current/10 text-sm"
+      <BoardGrid
+        aria-label="Board test, light"
+        rows={{ base: 6, md: 5, lg: 4 }}
+        slots={{
+          B0: "(→.)",
+          A1: <Tile className="ml-auto" />,
+          C1: {
+            content: "Instagram [→]\nLinkedIn [→]\nhello@5x00.art [→]",
+            className: "whitespace-pre-line",
+          },
+          B2: <Tile />,
+          C2: "( Creative direction & production )",
+          A3: "Int.  #",
+          C3: <Tile className="ml-auto" />,
+          A4: "Light board · rows 4 / 5 / 6",
+          C4: { content: "01–09.", className: "text-right" },
+        }}
+      >
+        <h1 className="col-span-12 row-start-3 row-end-5 self-center px-(--board-gutter) text-hero-sm lg:col-start-3 lg:col-end-12 lg:text-hero">
+          Hello I&apos;m
+          <br />
+          Subin Krishna
+        </h1>
+      </BoardGrid>
+
+      <div data-theme="dark">
+        <BoardGrid
+          as="div"
+          aria-label="Board test, dark"
+          rows={{ base: 4, md: 3, lg: 3 }}
+          slots={{
+            B0: "( 09 )",
+            A1: "Selected Works",
+            C1: { content: "03 / 09", className: "text-right" },
+            B2: "Dark board",
+            A3: "Label 11–13px",
+            C3: { content: "[←] [→]", className: "text-right" },
+          }}
         >
-          ( Section {String(i + 1).padStart(2, "0")} )
-        </section>
-      ))}
+          <p className="col-span-12 row-start-3 self-end px-(--board-gutter) text-list uppercase">
+            All works list
+          </p>
+        </BoardGrid>
+      </div>
+
+      <ThemeToggle />
+      <BreakpointBadge />
     </main>
   );
 }

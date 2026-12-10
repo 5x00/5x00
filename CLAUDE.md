@@ -6,7 +6,7 @@
 - **Execution order:** [docs/EXECUTION.md](docs/EXECUTION.md), with 5 phases split into sub-phases.
 - **References:** `docs/references/` (`ref-board`, `ref-carousel`, `ref-list`). They're named by content, not by the brief's numbering.
 
-**Current phase:** 1.1 done, awaiting review. Next: 1.2 (Design system).
+**Current phase:** 1.2 done, awaiting review. Next: 1.3 (Sanity content).
 
 ## Rules
 
@@ -16,6 +16,7 @@
 - Use the motion tokens only (no ad-hoc eases or durations). Every animated feature has a reduced-motion path.
 - Import GSAP and plugins only from `@/lib/gsap`; read reduced motion via `@/lib/reduced-motion`.
 - `cacheComponents` is on: pages you leave stay in the DOM hidden (React `<Activity>`), with effects cleaned up and re-run on return. Create all GSAP/ScrollTrigger work inside `useGSAP` so it is reverted on hide and rebuilt on show.
+- Board layout: `@/components/board/BoardGrid`. Slots are `A0`–`C8` (letter = column, 0 = label row); spanning content goes in its children on the 12-col overlay. Tokens: `globals.css` (colours `board/ink/line`, text `label/hero/hero-sm/list`, `--motion-*`) and `@/lib/motion` (GSAP eases/durations). Dark theme = `data-theme="dark"` on any wrapper.
 - Kill and recreate ScrollTriggers on route change; call `ScrollTrigger.refresh()` after list/carousel images load.
 
 ## Stack

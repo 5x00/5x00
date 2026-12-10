@@ -1,26 +1,77 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------------
+   Design tokens (plan §2). Every colour, type size, ease and duration the
+   site uses is defined here or in src/lib/motion.ts. Nothing ad hoc.
+   ------------------------------------------------------------------------ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Colour: light board (default) */
+  --board-bg: #ebebeb;
+  --board-ink: #3a3a3a;
+  --board-line: #d6d6d6;
+
+  /* Board grid geometry */
+  --board-gutter: 1rem; /* inner padding of every cell */
+  --board-label-h: clamp(3rem, 9svh, 6.5rem);
+  --board-row-h: max(20svh, 8.5rem);
+
+  /* Motion: CSS mirrors of src/lib/motion.ts (keep in sync) */
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo.out */
+  --motion-ease-in-out: cubic-bezier(0.87, 0, 0.13, 1); /* expo.inOut */
+  --motion-fast: 350ms;
+  --motion-base: 600ms;
+  --motion-slow: 900ms;
+  --motion-theme: 600ms;
+}
+
+/* Dark board. Set data-theme="dark" on <body> (or any section wrapper). */
+[data-theme="dark"] {
+  --board-bg: #0a0a0a;
+  --board-ink: #f2f2f2;
+  --board-line: #1e1e1e;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-board: var(--board-bg);
+  --color-ink: var(--board-ink);
+  --color-line: var(--board-line);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale (plan §2.2) */
+  --text-label: clamp(0.6875rem, 0.55rem + 0.25vw, 0.8125rem); /* 11–13px */
+  --text-label--line-height: 1.2;
+
+  --text-hero: 12vw;
+  --text-hero--line-height: 0.9;
+  --text-hero--letter-spacing: -0.045em;
+  --text-hero--font-weight: 500;
+
+  --text-hero-sm: 16vw; /* mobile hero */
+  --text-hero-sm--line-height: 0.9;
+  --text-hero-sm--letter-spacing: -0.04em;
+  --text-hero-sm--font-weight: 500;
+
+  --text-list: 8vw;
+  --text-list--line-height: 0.85;
+  --text-list--letter-spacing: -0.03em;
+  --text-list--font-weight: 700;
+
+  --ease-expo-out: var(--motion-ease-out);
+  --ease-expo-in-out: var(--motion-ease-in-out);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--board-bg);
+  color: var(--board-ink);
+  transition:
+    background-color var(--motion-theme) var(--motion-ease-in-out),
+    color var(--motion-theme) var(--motion-ease-in-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-theme: 0ms;
+  }
 }

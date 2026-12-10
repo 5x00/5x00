@@ -38,11 +38,11 @@ Goal: a running app with the design system and real data flowing from Sanity, be
 - **Done when:** a blank page scrolls smoothly; GSAP ticker drives Lenis.
 
 ### 1.2 Design system (plan phase 1, §2)
-- [ ] Colour tokens (light/dark) as CSS variables, mapped into Tailwind
-- [ ] Inter Tight via `next/font` (open decision #1)
-- [ ] Type scale: hero, list, labels
-- [ ] Motion tokens (named eases + durations), used everywhere
-- [ ] `BoardGrid` component: 3 visible cols (~30/37/33) over a 12-col grid, label row A/B/C + dot, named slots; 2 cols on tablet, 1 + label sub-grid on mobile
+- [x] Colour tokens (light/dark) as CSS variables, mapped into Tailwind
+- [x] Inter Tight via `next/font` (open decision #1)
+- [x] Type scale: hero, list, labels
+- [x] Motion tokens (named eases + durations), used everywhere
+- [x] `BoardGrid` component: 3 visible cols (~30/37/33) over a 12-col grid, label row A/B/C + dot, named slots; 2 cols on tablet, 1 + label sub-grid on mobile
 - **Done when:** a test page shows the grid at all breakpoints in both themes.
 
 ### 1.3 Content (plan phase 2, §3)

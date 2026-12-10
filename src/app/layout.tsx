@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter_Tight } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 
-// Placeholder fonts until Phase 1.2 swaps in Inter Tight.
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Open decision #1: Inter Tight (free, variable) until a licensed grotesk
+// such as Neue Haas Grotesk Display is bought. next/font self-hosts it.
+const interTight = Inter_Tight({
+  variable: "--font-inter-tight",
   subsets: ["latin"],
 });
 
@@ -22,11 +18,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col">
+    <html lang="en" className={`${interTight.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col font-sans">
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
