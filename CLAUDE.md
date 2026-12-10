@@ -1,0 +1,19 @@
+@AGENTS.md
+
+# 5x00.art portfolio
+
+- **Spec:** [docs/5x00-portfolio-plan.md](docs/5x00-portfolio-plan.md). Read it fully before building anything.
+- **Execution order:** [docs/EXECUTION.md](docs/EXECUTION.md), with 5 phases split into sub-phases.
+- **References:** `docs/references/` (`ref-board`, `ref-carousel`, `ref-list`). They're named by content, not by the brief's numbering.
+
+**Current phase:** 1.1 (Repo + motion wiring). Scaffold done; GSAP/Lenis wiring not started.
+
+## Rules
+- Build **one sub-phase at a time**. At the end, report what was built, what's left, any deviations, and which open-decision defaults were used. Then stop and wait for review.
+- Tick the checkboxes in `docs/EXECUTION.md` and update **Current phase** above as work moves on.
+- Open decisions use the defaults in plan §8 unless the user says otherwise. Flag them in the phase summary.
+- Use the motion tokens only (no ad-hoc eases or durations). Every animated feature has a reduced-motion path.
+- Kill and recreate ScrollTriggers on route change; call `ScrollTrigger.refresh()` after list/carousel images load.
+
+## Stack
+Next.js 16 (App Router, `src/`) · TypeScript · Tailwind v4 · pnpm · GSAP (ScrollTrigger, Flip, SplitText) · Lenis · Matter.js (dynamic import) · Sanity (embedded Studio at `/studio`) · Vercel.

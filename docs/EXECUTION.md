@@ -1,0 +1,142 @@
+# 5x00.art — Execution Phases
+
+The full spec is [5x00-portfolio-plan.md](5x00-portfolio-plan.md). This file groups its 12 build phases (0–11) into **5 execution phases**. Section numbers (§) point into the plan.
+
+## Review gate (applies to every sub-phase)
+
+Build one **sub-phase** at a time (e.g. 1.1, then 1.2). At the end of each one, stop and report:
+
+1. What was built
+2. What's left
+3. Anything that went differently from the plan
+4. Which **open-decision defaults** (plan §8) were used
+
+Then wait for review. Don't start the next sub-phase on your own.
+
+## Overview
+
+| #   | Execution phase   | Plan phases                   | Status      |
+| --- | ----------------- | ----------------------------- | ----------- |
+| 1   | Foundation        | 0, 1, 2                       | Not started |
+| 2   | Hero              | 3, 4, 5                       | Not started |
+| 3   | Home sections     | 6, 7, 8 + theme flow          | Not started |
+| 4   | Work page         | 9 + optional page transitions | Not started |
+| 5   | Ship              | 10, 11                        | Not started |
+
+---
+
+## Phase 1 — Foundation
+
+Goal: a running app with the design system and real data flowing from Sanity, before any feature work.
+
+### 1.1 Repo + motion wiring (plan phase 0)
+- [x] Next.js (App Router) + TS + Tailwind scaffold (pnpm)
+- [x] Reference images in `docs/references/`
+- [ ] Prettier + lint config
+- [ ] Install GSAP (core, ScrollTrigger, Flip, SplitText) + Lenis; Lenis driven by GSAP ticker
+- [ ] Reduced-motion helper
+- **Done when:** a blank page scrolls smoothly; GSAP ticker drives Lenis.
+
+### 1.2 Design system (plan phase 1, §2)
+- [ ] Colour tokens (light/dark) as CSS variables, mapped into Tailwind
+- [ ] Inter Tight via `next/font` (open decision #1)
+- [ ] Type scale: hero, list, labels
+- [ ] Motion tokens (named eases + durations), used everywhere
+- [ ] `BoardGrid` component: 3 visible cols (~30/37/33) over a 12-col grid, label row A/B/C + dot, named slots; 2 cols on tablet, 1 + label sub-grid on mobile
+- **Done when:** a test page shows the grid at all breakpoints in both themes.
+
+### 1.3 Content (plan phase 2, §3)
+- [ ] Sanity schemas: `work` (+ gallery blocks), `workType`, `homePage`, `siteSettings`
+- [ ] Embedded Studio at `/studio`, desk structure (singletons pinned), orderable works, thumbnail preview
+- [ ] Tagged GROQ queries: home, work page, other works
+- [ ] Seed script: work types + 12 placeholder works
+- **Needs from you:** a Sanity project ID + dataset + token (or permission to create one).
+- **Done when:** 12 seeded works are visible in Studio and fetched on the home page as raw data.
+
+---
+
+## Phase 2 — Hero
+
+Goal: the first screen, complete. Plan §4.1–4.3.
+
+### 2.1 Static hero (plan phase 3, §4.1)
+- [ ] Hero on `BoardGrid`: CTA cluster (Instagram, LinkedIn, copy-email), `<h1>` headline, tagline, board labels, 6 image slots
+- [ ] Mobile layout (16vw headline, CTA row, 4 images)
+- **Done when:** matches `ref-board.webp` in structure at desktop and mobile.
+
+### 2.2 Loader (plan phase 4, §4.2)
+- [ ] Hairline draw-in → image pops tied to real loads (≥120ms stagger) → SplitText headline → labels
+- [ ] Wait for `document.fonts.ready`; minimum 1.2s, hard cap 4s
+- [ ] Short repeat-visit version (sessionStorage in try/catch); scroll locked via Lenis
+- [ ] Reduced-motion path: 300ms fade
+- **Done when:** all of the above behave as specified.
+
+### 2.3 Carrom letters (plan phase 5, §4.3)
+- [ ] Matter.js dynamically imported after the loader; zero gravity; rectangle bodies per glyph; walls; hero images as static colliders (open decision #3)
+- [ ] Slingshot drag with aim line + `( 64% )` power readout; <6px cancels the shot (open decision #8)
+- [ ] DOM transform sync on GSAP ticker; sleeping; loop stops when idle; paused off-screen
+- [ ] `(↺) Reset`; debounced resize rebuild; reduced motion = static
+- **Done when:** ~20 letters at 60fps, no escapes, touch scroll works outside letters, reset is exact.
+
+---
+
+## Phase 3 — Home sections
+
+Goal: the rest of the home page, scroll and theme flow included. Plan §4.4–4.6, §2.3.
+
+### 3.1 Selected Works (plan phase 6, §4.4)
+- [ ] 9 portrait cards with uppercase title + "N IMAGES" caption
+- [ ] Desktop: pinned horizontal scroll, arrows that move page scroll, `03 / 09` progress, hover scale
+- [ ] Under 768px / reduced motion: native scroll-snap row
+- [ ] Theme flow: light → dark as this section enters (open decision #2)
+- **Done when:** pin + arrows + progress work; native row on touch; clean handoff to the list.
+
+### 3.2 All Works list (plan phase 7, §4.5)
+- [ ] Rows: square thumbnail + huge uppercase name; all works listed (open decision #4)
+- [ ] Filter bar with `?type=` URL state; GSAP Flip transitions
+- [ ] Hover/focus widen pushes the name flush right (measured after fonts load, re-measured on resize); others dim; touch fallback
+- **Done when:** Flip filter with URL state; hover with no layout jump; touch fallback.
+
+### 3.3 Contact footer (plan phase 8, §4.6)
+- [ ] Light board bookend (dark → light), shared `BoardGrid`
+- [ ] Footer headline, large copy-email, socials, live IST clock, © line, Back to top
+- **Done when:** light bookend, live IST clock, copy email.
+
+---
+
+## Phase 4 — Work page
+
+Goal: `/work/[slug]` complete. Plan §5, plus §6 transitions.
+
+### 4.1 Work page (plan phase 9)
+- [ ] Fixed `[←] Back` (router back if there's history, else `/`); Lenis re-synced so scroll restores
+- [ ] Grid header: title, meta cells, summary, cover (video autoplay muted loop + poster), entrance animation
+- [ ] Gallery blocks (image / video / text / pair) on the 12-col grid, ScrollTrigger batch fade-up, videos play only in view
+- [ ] Credits; Other Works grid, same-type first (open decision #5); shared footer; per-page metadata
+- [ ] Video: Mux for long media, Sanity files for short loops (open decision #6)
+- **Done when:** fixed back with scroll restore; grid header; gallery blocks; other works hover/scale.
+
+### 4.2 Page transitions (optional, open decision #7)
+- [ ] Board-wipe 0.4s. Drop it if it fights scroll restoration.
+
+---
+
+## Phase 5 — Ship
+
+Goal: fast, accessible, live on 5x00.art. Plan §6–7.
+
+### 5.1 QA (plan phase 10)
+- [ ] LCP < 2.5s on 4G, CLS < 0.05; Matter.js not in the initial bundle
+- [ ] Keyboard + focus-visible, heading hierarchy, AA contrast, reduced-motion paths
+- [ ] Metadata, OG images, `sitemap.xml`, `robots.txt`, `Person` / `CreativeWork` JSON-LD
+- [ ] Vercel Analytics (open decision, default on)
+- [ ] Resize QA at 1280, 1440, 1920, 2560, 768, 390
+- **Done when:** budgets met; all widths checked.
+
+### 5.2 Deploy (plan phase 11)
+- [ ] Vercel project + env vars (see `.env.example`)
+- [ ] `5x00.art` apex canonical, `www` redirect
+- [ ] Sanity CORS origins; publish webhook → revalidate-by-tag route
+- [ ] Optional: Presentation tool / draft mode
+- **Needs from you:** Vercel account, DNS access for 5x00.art, Sanity admin.
+- **Done when:** a Studio publish appears live on 5x00.art within ~10s.
