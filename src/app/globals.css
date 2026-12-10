@@ -80,6 +80,20 @@ body {
     color var(--motion-theme) var(--motion-ease-in-out);
 }
 
+/* Intro loader (2.2): hidden until the sequence runs. The server renders
+   data-intro="pending"; IntroSequence takes over with inline styles. */
+[data-intro="pending"] :is([data-pop], [data-char], #lander [data-slot]) {
+  opacity: 0;
+  /* Hard cap (intro.cap = 4s) even if the JS is slow or fails: show it all. */
+  animation: intro-fallback 0s 4s forwards;
+}
+
+@keyframes intro-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-theme: 0ms;

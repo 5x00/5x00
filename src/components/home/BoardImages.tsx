@@ -80,12 +80,16 @@ export function BoardImages({
       image,
       slot: LANDER[i],
       preload: i < 4, // the 4 shown at every size
+      pop: true,
     })),
-    ...(portrait ? [{ image: portrait, slot: PORTRAIT, preload: false }] : []),
+    ...(portrait
+      ? [{ image: portrait, slot: PORTRAIT, preload: false, pop: false }]
+      : []),
     ...about.slice(0, ABOUT.length).map((image, i) => ({
       image,
       slot: ABOUT[i],
       preload: false,
+      pop: false,
     })),
   ];
 
@@ -94,11 +98,13 @@ export function BoardImages({
       aria-hidden
       className="pointer-events-none absolute inset-x-0 top-0 h-full overflow-x-clip"
     >
-      {items.map(({ image, slot, preload }, i) =>
+      {items.map(({ image, slot, preload, pop }, i) =>
         image.asset ? (
           <div
             key={i}
             data-board-image={i}
+            // Lander images pop in during the intro (2.2).
+            data-pop={pop ? "" : undefined}
             className={`absolute aspect-square overflow-hidden bg-surface ${slot.className}`}
           >
             <Image

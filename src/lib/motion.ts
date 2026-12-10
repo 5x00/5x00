@@ -27,3 +27,17 @@ export const stagger = {
   pop: 0.12,
   rows: 0.04,
 } as const;
+
+/** Intro loader timing (plan §4.2), in seconds. */
+export const intro = {
+  /** Shortest full sequence, so it never flashes. */
+  min: 1.2,
+  /** Hard cap: past this, show whatever is ready and move on. */
+  cap: 4,
+  /** Spread of the headline character stagger (≈0.9s total with dur.base). */
+  headlineStagger: 0.3,
+  /** Repeat visit in the same session. */
+  short: 0.5,
+  /** prefers-reduced-motion: one plain fade. */
+  reduced: 0.3,
+} as const;

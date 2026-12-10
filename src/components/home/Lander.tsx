@@ -26,6 +26,7 @@ export function Lander({
   return (
     <BoardGrid
       as="section"
+      id="lander"
       aria-label="Introduction"
       fill
       background={false}

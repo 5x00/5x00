@@ -83,10 +83,10 @@ Goal: the first two screens, complete. Plan §4.1–4.3 + R1.
 - **Done when:** lander matches `ref-board.webp` in image placement (no grid lines); About matches `ref-about.png` in structure; both work at desktop and mobile.
 
 ### 2.2 Loader (plan phase 4, §4.2)
-- [ ] Image pops tied to real loads (≥120ms stagger) → SplitText headline → labels (R1: no hairline draw-in)
-- [ ] Wait for `document.fonts.ready`; minimum 1.2s, hard cap 4s
-- [ ] Short repeat-visit version (sessionStorage in try/catch); scroll locked via Lenis
-- [ ] Reduced-motion path: 300ms fade
+- [x] Image pops tied to real loads (≥120ms stagger) → headline chars (own `[data-char]` spans, not SplitText) → labels (R1: no hairline draw-in)
+- [x] Wait for `document.fonts.ready`; minimum 1.2s, hard cap 4s from navigation start (+ CSS fallback if JS is late or fails)
+- [x] Short repeat-visit version (sessionStorage in try/catch); scroll locked via Lenis
+- [x] Reduced-motion path: 300ms fade
 - **Done when:** all of the above behave as specified.
 
 ### 2.3 Carrom letters (plan phase 5, §4.3)

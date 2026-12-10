@@ -34,6 +34,7 @@ type Props = {
   background?: boolean;
   /** Content placed on the 12-column overlay, e.g. a spanning headline. */
   children?: ReactNode;
+  id?: string;
   className?: string;
   style?: CSSProperties;
   as?: "section" | "div" | "header" | "footer";
@@ -81,6 +82,7 @@ export function BoardGrid({
   fill = false,
   background = true,
   children,
+  id,
   className = "",
   style,
   as: Tag = "section",
@@ -100,6 +102,7 @@ export function BoardGrid({
 
   return (
     <Tag
+      id={id}
       aria-label={ariaLabel}
       style={rowVars}
       className={[

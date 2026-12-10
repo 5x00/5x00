@@ -1,5 +1,6 @@
 import { About } from "@/components/home/About";
 import { BoardImages } from "@/components/home/BoardImages";
+import { IntroSequence } from "@/components/home/IntroSequence";
 import { Lander } from "@/components/home/Lander";
 import { getHome } from "@/sanity/lib/content";
 
@@ -17,8 +18,9 @@ export default async function Home() {
 
   return (
     <main className="flex-1">
-      {/* Lander + About share one image layer (R1), so it sits behind both. */}
-      <div className="relative">
+      {/* Lander + About share one image layer (R1), so it sits behind both.
+          IntroSequence (2.2) assembles the lander on first paint. */}
+      <IntroSequence>
         <BoardImages
           lander={home.heroImages ?? []}
           portrait={home.portrait}
@@ -26,7 +28,7 @@ export default async function Home() {
         />
         <Lander home={home} settings={settings} />
         <About home={home} settings={settings} />
-      </div>
+      </IntroSequence>
       {/* Phase 3: Selected Works, All Works, footer. */}
     </main>
   );
