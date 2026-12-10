@@ -17,7 +17,7 @@ Then wait for review. Don't start the next sub-phase on your own.
 
 | #   | Execution phase   | Plan phases                   | Status      |
 | --- | ----------------- | ----------------------------- | ----------- |
-| 1   | Foundation        | 0, 1, 2                       | Not started |
+| 1   | Foundation        | 0, 1, 2                       | In progress |
 | 2   | Hero              | 3, 4, 5                       | Not started |
 | 3   | Home sections     | 6, 7, 8 + theme flow          | Not started |
 | 4   | Work page         | 9 + optional page transitions | Not started |
@@ -32,9 +32,9 @@ Goal: a running app with the design system and real data flowing from Sanity, be
 ### 1.1 Repo + motion wiring (plan phase 0)
 - [x] Next.js (App Router) + TS + Tailwind scaffold (pnpm)
 - [x] Reference images in `docs/references/`
-- [ ] Prettier + lint config
-- [ ] Install GSAP (core, ScrollTrigger, Flip, SplitText) + Lenis; Lenis driven by GSAP ticker
-- [ ] Reduced-motion helper
+- [x] Prettier + lint config
+- [x] Install GSAP (core, ScrollTrigger, Flip, SplitText) + Lenis; Lenis driven by GSAP ticker
+- [x] Reduced-motion helper
 - **Done when:** a blank page scrolls smoothly; GSAP ticker drives Lenis.
 
 ### 1.2 Design system (plan phase 1, §2)
