@@ -34,7 +34,7 @@ Where these conflict with the plan, **these win**.
 | #   | Execution phase   | Plan phases                   | Status      |
 | --- | ----------------- | ----------------------------- | ----------- |
 | 1   | Foundation        | 0, 1, 2                       | Done        |
-| 2   | Lander + About    | 3, 4, 5 + R1 About            | In progress |
+| 2   | Lander + About    | 3, 4, 5 + R1 About            | Done        |
 | 3   | Home sections     | 6, 7, 8 + theme flow          | Not started |
 | 4   | Work page         | 9 + optional page transitions | Not started |
 | 5   | Ship              | 10, 11                        | Not started |
@@ -90,10 +90,10 @@ Goal: the first two screens, complete. Plan §4.1–4.3 + R1.
 - **Done when:** all of the above behave as specified.
 
 ### 2.3 Carrom letters (plan phase 5, §4.3)
-- [ ] Matter.js dynamically imported after the loader; zero gravity; rectangle bodies per glyph; walls; hero images as static colliders (open decision #3)
-- [ ] Slingshot drag with aim line + `( 64% )` power readout; <6px cancels the shot (open decision #8)
-- [ ] DOM transform sync on GSAP ticker; sleeping; loop stops when idle; paused off-screen
-- [ ] `(↺) Reset`; debounced resize rebuild; reduced motion = static
+- [x] Matter.js dynamically imported after the loader; zero gravity; rectangle bodies per glyph; walls; hero images as static colliders (open decision #3)
+- [x] Slingshot drag with aim line + `( 64% )` power readout; <6px cancels the shot (open decision #8)
+- [x] DOM transform sync on GSAP ticker; sleeping; loop stops when idle; paused off-screen
+- [x] `(↺) Reset`; debounced resize rebuild; reduced motion = static
 - **Done when:** ~20 letters at 60fps, no escapes, touch scroll works outside letters, reset is exact.
 
 ---

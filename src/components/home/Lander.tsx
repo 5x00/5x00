@@ -1,6 +1,7 @@
 import { BoardGrid } from "@/components/board/BoardGrid";
 import { CopyEmail } from "@/components/ui/CopyEmail";
 import type { HomeData } from "@/sanity/lib/types";
+import { CarromLetters } from "./carrom/CarromLetters";
 import { Headline } from "./Headline";
 
 type Home = NonNullable<HomeData["home"]>;
@@ -44,10 +45,16 @@ export function Lander({
           className:
             "z-30 flex items-end max-lg:col-span-full max-lg:row-start-4 lg:pb-[6svh]",
         },
+        // Carrom (2.3): "(↺) Reset" appears here once a letter has moved.
+        B4: {
+          content: <CarromLetters />,
+          className:
+            "z-30 max-lg:col-span-full max-lg:row-start-6 max-lg:flex max-lg:items-end",
+        },
         C4: labelEnd && {
           content: <p>{labelEnd}</p>,
           className:
-            "z-30 flex items-end justify-end max-lg:col-span-full max-lg:row-start-6",
+            "pointer-events-none z-30 flex items-end justify-end max-lg:col-span-full max-lg:row-start-6",
         },
       }}
     >

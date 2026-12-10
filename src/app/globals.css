@@ -94,6 +94,19 @@ body {
   }
 }
 
+/* Carrom letters (2.3): grabbable once the physics is live. touch-action
+   is off only on the letters, so touch-scrolling the rest of the lander works. */
+#lander[data-carrom="on"] [data-char] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+}
+html[data-carrom-drag],
+html[data-carrom-drag] * {
+  cursor: grabbing !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-theme: 0ms;
