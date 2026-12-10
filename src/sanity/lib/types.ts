@@ -1,0 +1,114 @@
+// Result shapes of the queries in ./queries.ts. Hand-written for now; swap
+// for `sanity typegen` output if the schema grows.
+
+export type SanityImage = {
+  _type: "image" | "altImage";
+  alt?: string;
+  crop?: { top: number; bottom: number; left: number; right: number };
+  hotspot?: { x: number; y: number; width: number; height: number };
+  asset: {
+    _id: string;
+    url: string;
+    metadata?: {
+      lqip?: string;
+      dimensions?: { width: number; height: number; aspectRatio: number };
+    };
+  } | null;
+};
+
+export type WorkTypeRef = { _id: string; title: string; slug: string };
+
+export type Media = {
+  kind: "image" | "mux" | "file";
+  autoplayLoop?: boolean;
+  image?: SanityImage | null;
+  poster?: SanityImage | null;
+  muxPlaybackId?: string | null;
+  videoUrl?: string | null;
+};
+
+export type LabelValue = { label: string; value: string };
+
+export type SiteSettings = {
+  email: string;
+  instagramUrl?: string;
+  linkedinUrl?: string;
+  footerHeadline?: string;
+  seo?: { title?: string; description?: string; ogImage?: SanityImage | null };
+} | null;
+
+export type WorkListItem = {
+  _id: string;
+  title: string;
+  slug: string;
+  thumbnail: SanityImage;
+  types: WorkTypeRef[];
+};
+
+export type SelectedWork = {
+  _id: string;
+  title: string;
+  slug: string;
+  cardImage: SanityImage;
+  primaryType: WorkTypeRef | null;
+  imageCount: number;
+  filmCount: number;
+};
+
+export type HomeData = {
+  home: {
+    heroLine1: string;
+    heroLine2: string;
+    tagline?: string;
+    boardLabels?: string[];
+    heroImages: SanityImage[];
+    aboutLabel?: string;
+    aboutText: string;
+    location?: string;
+    timeZone?: string;
+    portrait: SanityImage;
+    aboutImages?: SanityImage[];
+    profileFacts?: LabelValue[];
+    selectedWorks: SelectedWork[];
+  } | null;
+  works: WorkListItem[];
+  workTypes: WorkTypeRef[];
+  settings: SiteSettings;
+};
+
+export type GalleryBlock =
+  | {
+      _key: string;
+      _type: "imageBlock";
+      layout?: string;
+      caption?: string;
+      image: SanityImage;
+    }
+  | {
+      _key: string;
+      _type: "videoBlock";
+      layout?: string;
+      caption?: string;
+      video: Media;
+    }
+  | { _key: string; _type: "textBlock"; body: unknown[] }
+  | { _key: string; _type: "pairBlock"; caption?: string; items: Media[] };
+
+export type WorkPageData = {
+  work: {
+    _id: string;
+    title: string;
+    slug: string;
+    client?: string;
+    year?: number;
+    role?: string;
+    summary?: string;
+    externalLink?: string;
+    types: WorkTypeRef[];
+    cover: Media;
+    gallery?: GalleryBlock[];
+    credits?: LabelValue[];
+  } | null;
+  others: WorkListItem[];
+  settings: SiteSettings;
+};

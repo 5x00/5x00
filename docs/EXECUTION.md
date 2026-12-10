@@ -62,10 +62,10 @@ Goal: a running app with the design system and real data flowing from Sanity, be
 - **Done when:** a test page shows the board at all breakpoints in both themes.
 
 ### 1.3 Content (plan phase 2, §3)
-- [ ] Sanity schemas: `work` (+ gallery blocks), `workType`, `homePage` (incl. R1 About fields), `siteSettings`
-- [ ] Embedded Studio at `/studio`, desk structure (singletons pinned), orderable works, thumbnail preview
-- [ ] Tagged GROQ queries: home, work page, other works
-- [ ] Seed script: work types + 12 placeholder works
+- [x] Sanity schemas: `work` (+ gallery blocks), `workType`, `homePage` (incl. R1 About fields), `siteSettings`
+- [x] Embedded Studio at `/studio`, desk structure (singletons pinned), orderable works, thumbnail preview
+- [x] Tagged GROQ queries: home, work page, other works
+- [x] Seed script (`pnpm seed`): work types + 12 placeholder works + home page (incl. About) + site settings
 - **Needs from you:** a Sanity project ID + dataset + token (or permission to create one).
 - **Done when:** 12 seeded works are visible in Studio and fetched on the home page as raw data.
 

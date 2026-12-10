@@ -1,0 +1,306 @@
+import { defineArrayMember, defineField, defineType } from "sanity";
+import {
+  orderRankField,
+  orderRankOrdering,
+} from "@sanity/orderable-document-list";
+
+export const workType = defineType({
+  name: "workType",
+  title: "Work type",
+  type: "document",
+  fields: [
+    defineField({
+      name: "title",
+      type: "string",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "slug",
+      type: "slug",
+      options: { source: "title" },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "order",
+      type: "number",
+      description: "Position in the All Works filter bar (lowest first).",
+      initialValue: 0,
+    }),
+  ],
+  orderings: [
+    {
+      title: "Filter order",
+      name: "order",
+      by: [{ field: "order", direction: "asc" }],
+    },
+  ],
+});
+
+export const work = defineType({
+  name: "work",
+  title: "Work",
+  type: "document",
+  orderings: [orderRankOrdering],
+  groups: [
+    { name: "info", title: "Info", default: true },
+    { name: "media", title: "Media" },
+    { name: "credits", title: "Credits" },
+  ],
+  fields: [
+    orderRankField({ type: "work" }),
+    defineField({
+      name: "title",
+      type: "string",
+      group: "info",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "slug",
+      type: "slug",
+      group: "info",
+      options: { source: "title" },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({ name: "client", type: "string", group: "info" }),
+    defineField({
+      name: "year",
+      type: "number",
+      group: "info",
+      validation: (rule) => rule.integer().min(2000).max(2100),
+    }),
+    defineField({
+      name: "workTypes",
+      title: "Work types",
+      description: "The first one is the primary type.",
+      type: "array",
+      group: "info",
+      of: [
+        defineArrayMember({ type: "reference", to: [{ type: "workType" }] }),
+      ],
+      validation: (rule) => rule.required().min(1).unique(),
+    }),
+    defineField({
+      name: "role",
+      type: "string",
+      group: "info",
+      description: 'For example "Creative direction, CG, AI pipeline".',
+    }),
+    defineField({
+      name: "summary",
+      type: "text",
+      rows: 3,
+      group: "info",
+      description: "1–3 sentences.",
+      validation: (rule) => rule.max(400),
+    }),
+    defineField({
+      name: "externalLink",
+      title: "External link",
+      type: "url",
+      group: "info",
+    }),
+    defineField({
+      name: "thumbnail",
+      type: "altImage",
+      group: "media",
+      description: "Square. Used in the All Works list and Other Works.",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "cardImage",
+      title: "Card image",
+      type: "altImage",
+      group: "media",
+      description: "Portrait 3:4. Used in the Selected Works carousel.",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "cover",
+      type: "media",
+      group: "media",
+      description: "Hero media at the top of the work page.",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "gallery",
+      type: "array",
+      group: "media",
+      of: [
+        defineArrayMember({ type: "imageBlock" }),
+        defineArrayMember({ type: "videoBlock" }),
+        defineArrayMember({ type: "textBlock" }),
+        defineArrayMember({ type: "pairBlock" }),
+      ],
+    }),
+    defineField({
+      name: "credits",
+      type: "array",
+      group: "credits",
+      of: [defineArrayMember({ type: "labelValue" })],
+    }),
+  ],
+  preview: {
+    select: {
+      title: "title",
+      client: "client",
+      year: "year",
+      media: "thumbnail",
+    },
+    prepare: ({ title, client, year, media }) => ({
+      title,
+      subtitle: [client, year].filter(Boolean).join(" · "),
+      media,
+    }),
+  },
+});
+
+export const homePage = defineType({
+  name: "homePage",
+  title: "Home page",
+  type: "document",
+  groups: [
+    { name: "lander", title: "Lander", default: true },
+    { name: "about", title: "About" },
+    { name: "works", title: "Selected works" },
+  ],
+  fields: [
+    defineField({
+      name: "heroLine1",
+      title: "Headline line 1",
+      type: "string",
+      group: "lander",
+      initialValue: "Hello I'm",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "heroLine2",
+      title: "Headline line 2",
+      type: "string",
+      group: "lander",
+      initialValue: "Subin Krishna",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "tagline",
+      type: "string",
+      group: "lander",
+      initialValue: "CREATIVE DIRECTION & PRODUCTION",
+    }),
+    defineField({
+      name: "heroImages",
+      title: "Lander images",
+      description:
+        "Exactly 6, in pop-in order. Their positions are fixed in code.",
+      type: "array",
+      group: "lander",
+      of: [defineArrayMember({ type: "altImage" })],
+      validation: (rule) => rule.required().length(6),
+    }),
+    defineField({
+      name: "boardLabels",
+      title: "Small labels",
+      description: 'Short strings for empty cells, e.g. "Est. 2014", "01–09.".',
+      type: "array",
+      group: "lander",
+      of: [defineArrayMember({ type: "string" })],
+    }),
+    defineField({
+      name: "aboutLabel",
+      title: "Label",
+      type: "string",
+      group: "about",
+      initialValue: "About me",
+    }),
+    defineField({
+      name: "aboutText",
+      title: "Statement",
+      description: "The large centred paragraph. Line breaks are kept.",
+      type: "text",
+      rows: 6,
+      group: "about",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "portrait",
+      type: "altImage",
+      group: "about",
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "aboutImages",
+      title: "Extra images",
+      description:
+        "1–2 images that sit around the About text, continuing the lander images.",
+      type: "array",
+      group: "about",
+      of: [defineArrayMember({ type: "altImage" })],
+      validation: (rule) => rule.min(1).max(2),
+    }),
+    defineField({
+      name: "profileFacts",
+      title: "Profile card",
+      description: "Position, experience, current company, etc.",
+      type: "array",
+      group: "about",
+      of: [defineArrayMember({ type: "labelValue" })],
+      validation: (rule) => rule.max(6),
+    }),
+    defineField({
+      name: "location",
+      type: "string",
+      group: "about",
+      description: "Shown on the contact card with the live local time.",
+      initialValue: "Kozhikode, Kerala, IN",
+    }),
+    defineField({
+      name: "timeZone",
+      title: "Time zone",
+      type: "string",
+      group: "about",
+      description: "IANA name, used for the live clock.",
+      initialValue: "Asia/Kolkata",
+    }),
+    defineField({
+      name: "selectedWorks",
+      title: "Selected works",
+      description: "Exactly 9, in carousel order.",
+      type: "array",
+      group: "works",
+      of: [defineArrayMember({ type: "reference", to: [{ type: "work" }] })],
+      validation: (rule) => rule.required().length(9).unique(),
+    }),
+  ],
+  preview: { prepare: () => ({ title: "Home page" }) },
+});
+
+export const siteSettings = defineType({
+  name: "siteSettings",
+  title: "Site settings",
+  type: "document",
+  fields: [
+    defineField({
+      name: "email",
+      type: "string",
+      validation: (rule) => rule.required().email(),
+    }),
+    defineField({ name: "instagramUrl", title: "Instagram URL", type: "url" }),
+    defineField({ name: "linkedinUrl", title: "LinkedIn URL", type: "url" }),
+    defineField({
+      name: "footerHeadline",
+      title: "Footer headline",
+      type: "string",
+      initialValue: "Let's make something [→]",
+    }),
+    defineField({
+      name: "seo",
+      title: "SEO defaults",
+      type: "object",
+      fields: [
+        defineField({ name: "title", type: "string" }),
+        defineField({ name: "description", type: "text", rows: 3 }),
+        defineField({ name: "ogImage", title: "OG image", type: "image" }),
+      ],
+    }),
+  ],
+  preview: { prepare: () => ({ title: "Site settings" }) },
+});

@@ -1,0 +1,36 @@
+import { sanityFetch } from "./fetch";
+import { HOME_QUERY, WORK_QUERY, WORK_SLUGS_QUERY } from "./queries";
+import type { HomeData, WorkPageData } from "./types";
+
+export function getHome() {
+  return sanityFetch<HomeData>({
+    query: HOME_QUERY,
+    tags: ["homePage", "work", "workType", "siteSettings"],
+  });
+}
+
+/**
+ * One work plus "other works": works sharing a type with it come first,
+ * then the rest, each group in manual (Studio drag) order. Open decision #5.
+ */
+export async function getWork(slug: string) {
+  const data = await sanityFetch<WorkPageData>({
+    query: WORK_QUERY,
+    params: { slug },
+    tags: ["work", "workType", "siteSettings"],
+  });
+  if (!data.work) return { ...data, others: [] };
+
+  const typeIds = new Set(data.work.types.map((t) => t._id));
+  const shares = (w: WorkPageData["others"][number]) =>
+    w.types.some((t) => typeIds.has(t._id));
+  const others = [
+    ...data.others.filter(shares),
+    ...data.others.filter((w) => !shares(w)),
+  ];
+  return { ...data, others };
+}
+
+export function getWorkSlugs() {
+  return sanityFetch<string[]>({ query: WORK_SLUGS_QUERY, tags: ["work"] });
+}

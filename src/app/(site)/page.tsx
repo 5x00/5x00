@@ -1,9 +1,11 @@
 import { BoardGrid } from "@/components/board/BoardGrid";
 import { ThemeToggle } from "./_dev/theme-toggle";
 import { BreakpointBadge } from "./_dev/breakpoint-badge";
+import { RawData } from "./_dev/raw-data";
 
 // Temporary Phase 1.2 test page: the (invisible) board at every breakpoint,
-// in both themes. Phase 2.1 replaces it with the real lander + about.
+// in both themes, plus the raw Sanity data (Phase 1.3). Phase 2.1 replaces
+// it with the real lander + about.
 
 function Tile({ className = "" }: { className?: string }) {
   return <div className={`aspect-square w-3/5 bg-ink/15 ${className}`} />;
@@ -56,6 +58,8 @@ export default function Home() {
           </p>
         </BoardGrid>
       </div>
+
+      <RawData />
 
       <ThemeToggle />
       <BreakpointBadge />
