@@ -30,6 +30,8 @@ type Props = {
   rows?: { base?: number; md?: number; lg?: number };
   /** Fit the board to the viewport height (100svh). */
   fill?: boolean;
+  /** Paint the board colour. Off = transparent, so a layer behind shows. */
+  background?: boolean;
   /** Content placed on the 12-column overlay, e.g. a spanning headline. */
   children?: ReactNode;
   className?: string;
@@ -77,6 +79,7 @@ export function BoardGrid({
   slots = {},
   rows,
   fill = false,
+  background = true,
   children,
   className = "",
   style,
@@ -102,7 +105,8 @@ export function BoardGrid({
       className={[
         // overflow-x only: images may bleed sideways (clipped) or down into
         // the next section (visible).
-        "relative isolate grid overflow-x-clip bg-board text-label text-ink",
+        "relative isolate grid overflow-x-clip text-label text-ink",
+        background ? "bg-board" : "",
         "transition-[background-color,color] duration-(--motion-theme) ease-expo-in-out",
         "[--rows:var(--rows-base)] md:[--rows:var(--rows-md)] lg:[--rows:var(--rows-lg)]",
         "grid-cols-1 md:grid-cols-2 lg:grid-cols-[30fr_37fr_33fr]",

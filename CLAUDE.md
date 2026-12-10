@@ -6,7 +6,7 @@
 - **Execution order:** [docs/EXECUTION.md](docs/EXECUTION.md), with 5 phases split into sub-phases. Its **Revisions** section overrides the plan where they conflict.
 - **References:** `docs/references/` (`ref-board`, `ref-carousel`, `ref-list`, `ref-about`). They're named by content, not by the brief's numbering.
 
-**Current phase:** 1.3 done, awaiting review. Next: 2.1 (Static lander + About).
+**Current phase:** 2.1 done, awaiting review. Next: 2.2 (Loader).
 
 ## Rules
 
@@ -18,6 +18,7 @@
 - `cacheComponents` is on: pages you leave stay in the DOM hidden (React `<Activity>`), with effects cleaned up and re-run on return. Create all GSAP/ScrollTrigger work inside `useGSAP` so it is reverted on hide and rebuilt on show.
 - Board layout: `@/components/board/BoardGrid` (invisible grid, `fill` = full screen). Slots are `A0`–`C8` (letter = column, 0 = short top row); spanning content goes in its children on the 12-col overlay. Tokens: `globals.css` (colours `board/ink/line`, text `label/hero/hero-sm/statement/list`, fonts `font-display` (Urbanist, titles) / `font-sans` (Manrope), `--motion-*`) and `@/lib/motion` (GSAP eases/durations). Dark theme = `data-theme="dark"` on any wrapper.
 - Content: fetch only through `@/sanity/lib/content` (`getHome`, `getWork`, `getWorkSlugs`), which wrap `sanityFetch` (`"use cache"` + `cacheTag(<_type>)` + `cacheLife("max")`). Schemas in `src/sanity/schemaTypes`; result types in `src/sanity/lib/types.ts`. `/studio` sits outside the `(site)` route group so Lenis never wraps it. Secrets live in `.env.local` only.
+- Home: `src/components/home/` (`Lander`, `Headline`, `About`, `BoardImages`). Headline glyphs are `[data-char]` spans; images are `[data-board-image="n"]` in pop-in order; both sections are transparent over the shared image layer. Image positions are a per-breakpoint table in `BoardImages.tsx` (base / md / lg).
 - Kill and recreate ScrollTriggers on route change; call `ScrollTrigger.refresh()` after list/carousel images load.
 
 ## Stack

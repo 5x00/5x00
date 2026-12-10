@@ -33,8 +33,8 @@ Where these conflict with the plan, **these win**.
 
 | #   | Execution phase   | Plan phases                   | Status      |
 | --- | ----------------- | ----------------------------- | ----------- |
-| 1   | Foundation        | 0, 1, 2                       | In progress |
-| 2   | Lander + About    | 3, 4, 5 + R1 About            | Not started |
+| 1   | Foundation        | 0, 1, 2                       | Done        |
+| 2   | Lander + About    | 3, 4, 5 + R1 About            | In progress |
 | 3   | Home sections     | 6, 7, 8 + theme flow          | Not started |
 | 4   | Work page         | 9 + optional page transitions | Not started |
 | 5   | Ship              | 10, 11                        | Not started |
@@ -71,14 +71,16 @@ Goal: a running app with the design system and real data flowing from Sanity, be
 
 ---
 
-## Phase 2 — Hero
+## Phase 2 — Lander + About
 
-Goal: the first screen, complete. Plan §4.1–4.3.
+Goal: the first two screens, complete. Plan §4.1–4.3 + R1.
 
-### 2.1 Static hero (plan phase 3, §4.1)
-- [ ] Hero on `BoardGrid`: CTA cluster (Instagram, LinkedIn, copy-email), `<h1>` headline, tagline, board labels, 6 image slots
-- [ ] Mobile layout (16vw headline, CTA row, 4 images)
-- **Done when:** matches `ref-board.webp` in structure at desktop and mobile.
+### 2.1 Static lander + About (plan phase 3, §4.1 + R1)
+- [x] Full-screen lander on `BoardGrid`: CTA cluster (Instagram, LinkedIn, copy-email), `<h1>` headline (smaller, offset left), tagline, small labels, 6 image slots
+- [x] About section: label, centred statement, profile card, contact card (live local time), portrait + 1–2 images
+- [x] One image layer spanning lander + About so the images continue across both
+- [x] Mobile layout (13vw headline on 3 lines, CTA row, 4 lander images; About stacks) + own tablet image positions
+- **Done when:** lander matches `ref-board.webp` in image placement (no grid lines); About matches `ref-about.png` in structure; both work at desktop and mobile.
 
 ### 2.2 Loader (plan phase 4, §4.2)
 - [ ] Image pops tied to real loads (≥120ms stagger) → SplitText headline → labels (R1: no hairline draw-in)

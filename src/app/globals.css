@@ -10,6 +10,7 @@
   --board-bg: #ebebeb;
   --board-ink: #3a3a3a;
   --board-line: #d6d6d6;
+  --board-surface: #e2e2e2; /* cards */
 
   /* Board grid geometry */
   --board-gutter: 1rem; /* inner padding of every cell */
@@ -30,12 +31,14 @@
   --board-bg: #0a0a0a;
   --board-ink: #f2f2f2;
   --board-line: #1e1e1e;
+  --board-surface: #151515;
 }
 
 @theme inline {
   --color-board: var(--board-bg);
   --color-ink: var(--board-ink);
   --color-line: var(--board-line);
+  --color-surface: var(--board-surface);
 
   /* Urbanist for titles (font-display), Manrope for everything else. */
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
