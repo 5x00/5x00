@@ -13,12 +13,28 @@ Build one **sub-phase** at a time (e.g. 1.1, then 1.2). At the end of each one, 
 
 Then wait for review. Don't start the next sub-phase on your own.
 
+## Revisions to the plan
+
+Where these conflict with the plan, **these win**.
+
+### R1 — 2026-12-10: fonts, no visible grid, About section
+
+- **Fonts:** Urbanist for titles (`font-display`), Manrope for all other text (`font-sans`). Replaces plan §2.2 and open decision #1.
+- **No visible grid:** no hairlines, no A/B/C column letters, no top-right dot. `BoardGrid` stays as an invisible layout system; the background colours stay. Loader step 1 (hairline draw-in, plan §4.2) is dropped.
+- **Lander:** fills the whole screen (100svh). Headline smaller (9vw desktop, 13vw mobile) and offset to the left.
+- **New About section**, directly after the lander and before Selected Works (reference: `references/ref-about.png`):
+  - Small `About me` label, then a large centred statement paragraph (`text-statement`).
+  - Cards under it: a **profile card** (position, experience, current company, etc. as label/value pairs) and a **contact card** (email + location with live local time).
+  - Subin's **portrait** plus 1–2 more images are placed like the lander images, as part of the board.
+  - The image layer spans **lander + About**, so the scattered images continue down and the two sections read as one background. About stays on the light board; the dark theme still starts at Selected Works.
+- **Content model** (plan §3.1): `homePage` gains `aboutLabel`, `aboutText`, `portrait`, `aboutImages` (1–2), `profileFacts` (label/value list) and `location`. Email still comes from `siteSettings`.
+
 ## Overview
 
 | #   | Execution phase   | Plan phases                   | Status      |
 | --- | ----------------- | ----------------------------- | ----------- |
 | 1   | Foundation        | 0, 1, 2                       | In progress |
-| 2   | Hero              | 3, 4, 5                       | Not started |
+| 2   | Lander + About    | 3, 4, 5 + R1 About            | Not started |
 | 3   | Home sections     | 6, 7, 8 + theme flow          | Not started |
 | 4   | Work page         | 9 + optional page transitions | Not started |
 | 5   | Ship              | 10, 11                        | Not started |
@@ -39,14 +55,14 @@ Goal: a running app with the design system and real data flowing from Sanity, be
 
 ### 1.2 Design system (plan phase 1, §2)
 - [x] Colour tokens (light/dark) as CSS variables, mapped into Tailwind
-- [x] Inter Tight via `next/font` (open decision #1)
-- [x] Type scale: hero, list, labels
+- [x] Fonts via `next/font`: Urbanist (titles) + Manrope (text) (R1; was Inter Tight)
+- [x] Type scale: hero, statement, list, labels
 - [x] Motion tokens (named eases + durations), used everywhere
-- [x] `BoardGrid` component: 3 visible cols (~30/37/33) over a 12-col grid, label row A/B/C + dot, named slots; 2 cols on tablet, 1 + label sub-grid on mobile
-- **Done when:** a test page shows the grid at all breakpoints in both themes.
+- [x] `BoardGrid` component: invisible 3-col layout (~30/37/33) over a 12-col overlay, named slots, `fill` for full-screen; 2 cols on tablet, 1 on mobile (R1: no hairlines, letters or dot)
+- **Done when:** a test page shows the board at all breakpoints in both themes.
 
 ### 1.3 Content (plan phase 2, §3)
-- [ ] Sanity schemas: `work` (+ gallery blocks), `workType`, `homePage`, `siteSettings`
+- [ ] Sanity schemas: `work` (+ gallery blocks), `workType`, `homePage` (incl. R1 About fields), `siteSettings`
 - [ ] Embedded Studio at `/studio`, desk structure (singletons pinned), orderable works, thumbnail preview
 - [ ] Tagged GROQ queries: home, work page, other works
 - [ ] Seed script: work types + 12 placeholder works
@@ -65,7 +81,7 @@ Goal: the first screen, complete. Plan §4.1–4.3.
 - **Done when:** matches `ref-board.webp` in structure at desktop and mobile.
 
 ### 2.2 Loader (plan phase 4, §4.2)
-- [ ] Hairline draw-in → image pops tied to real loads (≥120ms stagger) → SplitText headline → labels
+- [ ] Image pops tied to real loads (≥120ms stagger) → SplitText headline → labels (R1: no hairline draw-in)
 - [ ] Wait for `document.fonts.ready`; minimum 1.2s, hard cap 4s
 - [ ] Short repeat-visit version (sessionStorage in try/catch); scroll locked via Lenis
 - [ ] Reduced-motion path: 300ms fade

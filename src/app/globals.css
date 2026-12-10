@@ -37,21 +37,28 @@
   --color-ink: var(--board-ink);
   --color-line: var(--board-line);
 
-  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  /* Urbanist for titles (font-display), Manrope for everything else. */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
 
   /* Type scale (plan §2.2) */
   --text-label: clamp(0.6875rem, 0.55rem + 0.25vw, 0.8125rem); /* 11–13px */
   --text-label--line-height: 1.2;
 
-  --text-hero: 12vw;
+  --text-hero: 9vw;
   --text-hero--line-height: 0.9;
-  --text-hero--letter-spacing: -0.045em;
+  --text-hero--letter-spacing: -0.035em;
   --text-hero--font-weight: 500;
 
-  --text-hero-sm: 16vw; /* mobile hero */
+  --text-hero-sm: 13vw; /* mobile hero */
   --text-hero-sm--line-height: 0.9;
-  --text-hero-sm--letter-spacing: -0.04em;
+  --text-hero-sm--letter-spacing: -0.03em;
   --text-hero-sm--font-weight: 500;
+
+  --text-statement: clamp(1.5rem, 1rem + 1.6vw, 2.75rem);
+  --text-statement--line-height: 1.2;
+  --text-statement--letter-spacing: -0.01em;
+  --text-statement--font-weight: 400;
 
   --text-list: 8vw;
   --text-list--line-height: 0.85;

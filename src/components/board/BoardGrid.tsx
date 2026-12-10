@@ -1,22 +1,21 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /**
- * The board (plan §2.1): visible hairline grid + named cell slots + a
- * 12-column overlay for content that spans columns.
+ * The board (plan §2.1, revised 2026-12-10): an invisible layout grid. No
+ * hairlines or column letters are drawn; the board gives every section the
+ * same cells, rhythm and background.
  *
- * Slots are named like the reference's labels: column letter + row number.
- *   A0 / B0 / C0  label row (rendered after the column letter)
+ * Slots are named column letter + row number:
+ *   A0 / B0 / C0  short top row (CTAs, small labels)
  *   A1 … C8       content rows, top to bottom
  *
  * Layout by breakpoint:
- *   lg (≥1024)  3 visible columns, 30 / 37 / 33. Slots sit in their own cell.
- *   md (≥768)   2 visible columns. Content slots flow in reading order.
- *   base        1 column (labels on a 2-col sub-grid). Slots flow.
+ *   lg (≥1024)  3 columns, 30 / 37 / 33. Slots sit in their own cell.
+ *   md (≥768)   2 columns. Content slots flow in reading order.
+ *   base        1 column (top row keeps 2 columns). Slots flow.
  * `rows` sets how many content rows the board has at each size; pass a
  * `{ content, className }` slot to override placement below lg.
- *
- * Hairlines are separate elements tagged `data-board-line="h" | "v"` so the
- * loader can draw them in (scale from 0 along their axis).
+ * `fill` makes the board exactly one screen tall.
  */
 
 type Col = "A" | "B" | "C";
@@ -29,9 +28,8 @@ type Props = {
   slots?: BoardSlots;
   /** Content rows per breakpoint (default 4 everywhere). */
   rows?: { base?: number; md?: number; lg?: number };
-  /** Column letters for the label row. */
-  labels?: [string, string, string];
-  showDot?: boolean;
+  /** Fit the board to the viewport height (100svh). */
+  fill?: boolean;
   /** Content placed on the 12-column overlay, e.g. a spanning headline. */
   children?: ReactNode;
   className?: string;
@@ -56,17 +54,17 @@ const ROW_START: Record<Exclude<Row, 0>, string> = {
   7: "lg:row-start-8",
   8: "lg:row-start-9",
 };
-// The last visible label cell gets extra right padding to clear the dot.
-const LABEL_CELL: Record<Col, string> = {
+const TOP_CELL: Record<Col, string> = {
   A: "flex",
-  B: "flex max-lg:pr-[calc(var(--board-gutter)+1.5rem)]",
-  C: "hidden lg:flex lg:pr-[calc(var(--board-gutter)+1.5rem)]",
+  B: "flex",
+  C: "hidden lg:flex",
 };
 const COLS: Col[] = ["A", "B", "C"];
-const MAX_LINES = 16;
 
 const ROWS_TEMPLATE =
   "grid-rows-[var(--board-label-h)_repeat(var(--rows),var(--board-row-h))] auto-rows-(--board-row-h)";
+const FILL =
+  "min-h-svh [--board-row-h:calc((100svh_-_var(--board-label-h))/var(--rows))]";
 
 function unpack(value: SlotValue | undefined) {
   if (value && typeof value === "object" && "content" in value) {
@@ -78,8 +76,7 @@ function unpack(value: SlotValue | undefined) {
 export function BoardGrid({
   slots = {},
   rows,
-  labels = ["A", "B", "C"],
-  showDot = true,
+  fill = false,
   children,
   className = "",
   style,
@@ -103,38 +100,32 @@ export function BoardGrid({
       aria-label={ariaLabel}
       style={rowVars}
       className={[
-        "relative isolate grid overflow-hidden bg-board text-label text-ink",
+        // overflow-x only: images may bleed sideways (clipped) or down into
+        // the next section (visible).
+        "relative isolate grid overflow-x-clip bg-board text-label text-ink",
         "transition-[background-color,color] duration-(--motion-theme) ease-expo-in-out",
         "[--rows:var(--rows-base)] md:[--rows:var(--rows-md)] lg:[--rows:var(--rows-lg)]",
         "grid-cols-1 md:grid-cols-2 lg:grid-cols-[30fr_37fr_33fr]",
         ROWS_TEMPLATE,
+        fill ? FILL : "",
         className,
       ].join(" ")}
     >
-      <BoardLines />
-
-      {/* Label row: its own sub-grid so mobile keeps 2 label columns. */}
+      {/* Top row is always present so flowing slots below lg start in row 2. */}
       <div className="col-span-full row-start-1 grid grid-cols-2 lg:grid-cols-[30fr_37fr_33fr]">
-        {COLS.map((col, i) => {
-          const extra = unpack(slots[`${col}0`]);
+        {COLS.map((col) => {
+          const slot = unpack(slots[`${col}0`]);
           return (
             <div
               key={col}
-              className={`${LABEL_CELL[col]} items-start justify-between gap-2 p-(--board-gutter) ${extra.className ?? ""}`}
+              data-slot={`${col}0`}
+              className={`${TOP_CELL[col]} items-start gap-2 p-(--board-gutter) ${slot.className ?? ""}`}
             >
-              <span>{labels[i]}</span>
-              {extra.content}
+              {slot.content}
             </div>
           );
         })}
       </div>
-
-      {showDot && (
-        <span
-          aria-hidden
-          className="absolute top-(--board-gutter) right-(--board-gutter) z-10 size-2.5 rounded-full bg-ink"
-        />
-      )}
 
       {contentSlots.map((name) => {
         const col = name[0] as Col;
@@ -159,38 +150,5 @@ export function BoardGrid({
         </div>
       )}
     </Tag>
-  );
-}
-
-/** Decorative hairlines. Extra horizontals are clipped by the board. */
-function BoardLines() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-      {Array.from({ length: MAX_LINES }, (_, i) => (
-        <span
-          key={`h${i}`}
-          data-board-line="h"
-          className="absolute inset-x-0 h-px origin-left bg-line transition-colors duration-(--motion-theme)"
-          style={{
-            top: `calc(var(--board-label-h) + ${i} * var(--board-row-h) - 1px)`,
-          }}
-        />
-      ))}
-
-      {/* Desktop: 30 / 37 / 33 */}
-      <span
-        data-board-line="v"
-        className="absolute inset-y-0 left-[30%] hidden w-px origin-top bg-line transition-colors duration-(--motion-theme) lg:block"
-      />
-      <span
-        data-board-line="v"
-        className="absolute inset-y-0 left-[67%] hidden w-px origin-top bg-line transition-colors duration-(--motion-theme) lg:block"
-      />
-      {/* Tablet: full-height middle line. Mobile: label sub-grid divider only. */}
-      <span
-        data-board-line="v"
-        className="absolute top-0 left-1/2 h-(--board-label-h) w-px origin-top bg-line transition-colors duration-(--motion-theme) md:h-full lg:hidden"
-      />
-    </div>
   );
 }
