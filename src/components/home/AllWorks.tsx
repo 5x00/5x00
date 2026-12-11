@@ -71,8 +71,32 @@ export function AllWorks({
         return;
       }
 
+      // absolute: true takes every row out of flow while it animates, which
+      // would collapse the list to 0px and pull the footer up over the rows.
+      // Hold the list at its old height and ease it to the new one instead.
+      // Growing jumps straight to the new height (so entering rows are never
+      // under the footer); shrinking eases once the leavers have faded.
+      const list = section.querySelector<HTMLElement>("[data-works-list]");
+      const from = list?.offsetHeight ?? 0;
       const state = Flip.getState(rows, { props: "opacity" });
       apply();
+      const to = list?.offsetHeight ?? 0;
+      if (list) {
+        gsap.fromTo(
+          list,
+          { height: Math.max(from, to) },
+          {
+            height: to,
+            duration: dur.base,
+            ease: ease.out,
+            onComplete: () => {
+              gsap.set(list, { clearProps: "height" });
+              // The page got shorter or taller: move every trigger below.
+              ScrollTrigger.refresh();
+            },
+          },
+        );
+      }
       Flip.from(state, {
         duration: dur.base,
         ease: ease.out,
@@ -85,8 +109,7 @@ export function AllWorks({
           ),
         onLeave: (els) =>
           gsap.to(els, { opacity: 0, duration: dur.fast, ease: ease.out }),
-        // The page got shorter or taller: move every trigger below.
-        onComplete: () => ScrollTrigger.refresh(),
+        // The list height tween above refreshes ScrollTrigger when done.
       });
     },
     { scope: root, dependencies: [active] },
