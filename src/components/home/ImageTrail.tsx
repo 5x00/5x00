@@ -37,6 +37,15 @@ const TRAIL = {
 const TEXT = "p:not([data-statement]), h1, a, button, li, [data-char]";
 const LINE_PAD = 10;
 
+/**
+ * Right side only (R8): images spawn right of the lander's middle or of the
+ * statement's widest line, whichever is further right, plus SIDE_GAP px,
+ * and never reach left of it. Skipped when that leaves less than MIN_ROOM
+ * base image sizes of room (phones, where the statement spans the screen).
+ */
+const SIDE_GAP = 32;
+const MIN_ROOM = 1.5;
+
 type Item = { img: HTMLImageElement; readyAt: number };
 
 /**
@@ -44,7 +53,8 @@ type Item = { img: HTMLImageElement; readyAt: number };
  * except text). Moving the mouse drops the next image under the cursor every
  * TRAIL.spacing px; each eases in (trail.appear), holds, then the images fade
  * out one by one, oldest first, trail.gap apart. Faster mouse movement spawns
- * bigger images, further apart (TRAIL.speed). Touch: one image per tap.
+ * bigger images, further apart (TRAIL.speed). Right side only (MIN_ROOM's
+ * comment). Touch: one image per tap.
  * Reduced motion: opacity only (no scale, no tilt). Starts after the intro.
  */
 export function ImageTrail({ images }: { images: string[] }) {
@@ -116,16 +126,37 @@ export function ImageTrail({ images }: { images: string[] }) {
         return 1 + (max - 1) * gsap.utils.clamp(0, 1, (speed - slow) / (fast - slow));
       };
 
-      const spawn = (clientX: number, clientY: number, scale = 1) => {
-        const box = layer.getBoundingClientRect();
-        const base = Math.min(
+      const baseSize = () =>
+        Math.min(
           TRAIL.maxPx,
           Math.max(
             TRAIL.minPx,
             Math.min(window.innerWidth, window.innerHeight) * TRAIL.size,
           ),
         );
-        const size = base * scale;
+
+      const lines = lander.querySelector("[data-statement] [data-text]");
+
+      // Left bound of the spawn area (viewport px), or -Infinity for none.
+      const leftBound = () => {
+        const l = lander.getBoundingClientRect();
+        let edge = l.left + l.width / 2;
+        if (lines)
+          for (const r of lines.getClientRects())
+            edge = Math.max(edge, r.right);
+        edge += SIDE_GAP;
+        return l.right - edge >= baseSize() * MIN_ROOM ? edge : -Infinity;
+      };
+
+      const spawn = (
+        clientX: number,
+        clientY: number,
+        scale = 1,
+        bound = -Infinity,
+      ) => {
+        const box = layer.getBoundingClientRect();
+        const size = baseSize() * scale;
+        const x = Math.max(clientX - size / 2, bound);
         const img = document.createElement("img");
         img.src = images[next];
         next = (next + 1) % images.length;
@@ -134,7 +165,7 @@ export function ImageTrail({ images }: { images: string[] }) {
         img.draggable = false;
         Object.assign(img.style, {
           position: "absolute",
-          left: `${clientX - box.left - size / 2}px`,
+          left: `${x - box.left}px`,
           top: `${clientY - box.top - size / 2}px`,
           width: `${size}px`,
           height: `${size}px`,
@@ -157,7 +188,6 @@ export function ImageTrail({ images }: { images: string[] }) {
         pump();
       };
 
-      const lines = lander.querySelector("[data-statement] [data-text]");
       const onText = (e: PointerEvent) => {
         if (e.target !== lander && (e.target as Element).closest?.(TEXT))
           return true;
@@ -179,6 +209,8 @@ export function ImageTrail({ images }: { images: string[] }) {
         track(e);
         if ("carromDrag" in document.documentElement.dataset) return;
         if (onText(e)) return;
+        const bound = leftBound();
+        if (e.clientX < bound) return;
         const scale = growth();
         if (
           last &&
@@ -187,12 +219,14 @@ export function ImageTrail({ images }: { images: string[] }) {
         )
           return;
         last = { x: e.clientX, y: e.clientY };
-        spawn(e.clientX, e.clientY, scale);
+        spawn(e.clientX, e.clientY, scale, bound);
       };
 
       const onDown = (e: PointerEvent) => {
         if (e.pointerType !== "touch" || onText(e)) return;
-        spawn(e.clientX, e.clientY);
+        const bound = leftBound();
+        if (e.clientX < bound) return;
+        spawn(e.clientX, e.clientY, 1, bound);
       };
 
       const onLeave = () => {
