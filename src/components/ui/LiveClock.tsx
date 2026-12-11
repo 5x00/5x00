@@ -34,15 +34,20 @@ const currentMinute = () => Math.floor(Date.now() / 60_000);
  */
 export function LiveClock({
   timeZone = "Asia/Kolkata",
+  bracketed = false,
   className = "",
 }: {
   timeZone?: string;
+  /** Board-label style: "( 21:14 IST )" instead of "21:14 (IST)". */
+  bracketed?: boolean;
   className?: string;
 }) {
   const minute = useSyncExternalStore(subscribe, currentMinute, () => null);
 
   if (minute === null) {
-    return <span className={className}>--:--</span>;
+    return (
+      <span className={className}>{bracketed ? "( --:-- )" : "--:--"}</span>
+    );
   }
 
   // en-IN gives "IST" for Asia/Kolkata; other zones fall back to GMT±n.
@@ -57,7 +62,9 @@ export function LiveClock({
 
   return (
     <time className={className} suppressHydrationWarning>
-      {get("hour")}:{get("minute")} ({get("timeZoneName")})
+      {bracketed
+        ? `( ${get("hour")}:${get("minute")} ${get("timeZoneName")} )`
+        : `${get("hour")}:${get("minute")} (${get("timeZoneName")})`}
     </time>
   );
 }

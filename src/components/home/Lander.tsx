@@ -1,5 +1,5 @@
 import { BoardGrid } from "@/components/board/BoardGrid";
-import { CopyEmail } from "@/components/ui/CopyEmail";
+import { SocialLinks } from "@/components/ui/SocialLinks";
 import type { HomeData } from "@/sanity/lib/types";
 import { CarromLetters } from "./carrom/CarromLetters";
 import { Headline } from "./Headline";
@@ -36,7 +36,7 @@ export function Lander({
         A0: labelA,
         B0: labelB,
         C1: {
-          content: <Ctas settings={settings} />,
+          content: <SocialLinks settings={settings} />,
           // Mobile/tablet: a row directly under the top row.
           className: "z-30 max-lg:col-span-full max-lg:row-start-2",
         },
@@ -69,43 +69,5 @@ export function Lander({
         ].join(" ")}
       />
     </BoardGrid>
-  );
-}
-
-function Ctas({ settings }: { settings: HomeData["settings"] }) {
-  if (!settings) return null;
-  const link = "underline-offset-4 hover:underline focus-visible:underline";
-  return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1 lg:flex-col">
-      {settings.instagramUrl && (
-        <li>
-          <a
-            href={settings.instagramUrl}
-            target="_blank"
-            rel="noreferrer"
-            className={link}
-          >
-            Instagram [→]
-          </a>
-        </li>
-      )}
-      {settings.linkedinUrl && (
-        <li>
-          <a
-            href={settings.linkedinUrl}
-            target="_blank"
-            rel="noreferrer"
-            className={link}
-          >
-            LinkedIn [→]
-          </a>
-        </li>
-      )}
-      <li>
-        <CopyEmail email={settings.email} className={link}>
-          {settings.email} [→]
-        </CopyEmail>
-      </li>
-    </ul>
   );
 }

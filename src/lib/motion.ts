@@ -19,6 +19,8 @@ export const dur = {
   lines: 0.6,
   /** Carrom reset and other long settles. */
   settle: 0.8,
+  /** Long programmatic page scrolls (Back to top). */
+  scroll: 1.6,
 } as const;
 
 /** Stagger gaps in seconds. */

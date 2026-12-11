@@ -170,7 +170,7 @@ export function AllWorks({
           >
             <Link
               href={`/work/${work.slug}`}
-              className="group flex items-center gap-[0.14em] py-[0.02em] transition-opacity duration-(--motion-base) ease-expo-out outline-none"
+              className="group flex items-center gap-[0.14em] py-[0.02em] transition-opacity duration-(--motion-base) ease-expo-out outline-none max-md:min-h-6"
             >
               <span className="relative size-[0.7em] shrink-0 overflow-hidden rounded-[0.12em] bg-surface transition-transform duration-(--motion-base) ease-expo-out group-hover:scale-[1.06] group-focus-visible:scale-[1.06] motion-reduce:transition-none">
                 {work.thumbnail?.asset && (
@@ -178,7 +178,7 @@ export function AllWorks({
                     src={work.thumbnail}
                     alt=""
                     fill
-                    sizes="(min-width: 768px) 6vw, 9vw"
+                    sizes="(min-width: 768px) 3vw, 5vw"
                     placeholder={
                       work.thumbnail.asset.metadata?.lqip ? "blur" : "empty"
                     }

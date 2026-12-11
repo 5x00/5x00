@@ -63,12 +63,12 @@
   --text-statement--letter-spacing: -0.01em;
   --text-statement--font-weight: 400;
 
-  --text-list: 8vw;
+  --text-list: 4vw; /* R2: half the plan size */
   --text-list--line-height: 0.85;
   --text-list--letter-spacing: -0.03em;
   --text-list--font-weight: 700;
 
-  --text-list-sm: 10vw; /* mobile list: bigger tap targets */
+  --text-list-sm: 5vw; /* mobile list */
   --text-list-sm--line-height: 0.9;
   --text-list-sm--letter-spacing: -0.03em;
 

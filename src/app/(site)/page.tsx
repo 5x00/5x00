@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { About } from "@/components/home/About";
+import { ContactFooter } from "@/components/site/ContactFooter";
 import { AllWorks, AllWorksFiltered } from "@/components/home/AllWorks";
 import { BoardImages } from "@/components/home/BoardImages";
 import { IntroSequence } from "@/components/home/IntroSequence";
@@ -42,7 +43,12 @@ export default async function Home() {
           <AllWorksFiltered works={works} workTypes={workTypes} />
         </Suspense>
       </ThemeZone>
-      {/* Phase 3.3: footer. */}
+      {/* Outside the ThemeZone: back to the light board (plan §2.3). */}
+      <ContactFooter
+        settings={settings}
+        location={home.location}
+        timeZone={home.timeZone}
+      />
     </main>
   );
 }

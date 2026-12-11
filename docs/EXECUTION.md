@@ -31,7 +31,7 @@ Where these conflict with the plan, **these win**.
 
 ### R2 — 2026-12-11: All Works list styling (3.2 review)
 
-- **Names** in Urbanist **Black (900)** on the dark board (light text; the list stays dark as in the plan). Mobile uses `text-list-sm` (10vw) for bigger tap targets.
+- **Names** in Urbanist **Black (900)** on the dark board (light text; the list stays dark as in the plan). Size halved at the 3.3 review: `text-list` 4vw, mobile `text-list-sm` 5vw (rows keep a 24px minimum height on mobile for touch).
 - **Thumbnails** have rounded corners.
 - **Hover / focus:** the name scales up slightly (1.03) and the thumbnail scales slightly (1.06); other rows dim to 50%. This **replaces** the plan's widen-to-flush-right (§4.5), so there is no width measuring.
 
@@ -41,7 +41,7 @@ Where these conflict with the plan, **these win**.
 | --- | ----------------- | ----------------------------- | ----------- |
 | 1   | Foundation        | 0, 1, 2                       | Done        |
 | 2   | Lander + About    | 3, 4, 5 + R1 About            | Done        |
-| 3   | Home sections     | 6, 7, 8 + theme flow          | In progress |
+| 3   | Home sections     | 6, 7, 8 + theme flow          | Done        |
 | 4   | Work page         | 9 + optional page transitions | Not started |
 | 5   | Ship              | 10, 11                        | Not started |
 
@@ -122,8 +122,8 @@ Goal: the rest of the home page, scroll and theme flow included. Plan §4.4–4.
 - **Done when:** Flip filter with URL state; hover scale with no layout jump; touch fallback.
 
 ### 3.3 Contact footer (plan phase 8, §4.6)
-- [ ] Light board bookend (dark → light), shared `BoardGrid`
-- [ ] Footer headline, large copy-email, socials, live IST clock, © line, Back to top
+- [x] Light board bookend (dark → light), shared `BoardGrid`
+- [x] Footer headline, large copy-email, socials, live IST clock, © line, Back to top
 - **Done when:** light bookend, live IST clock, copy email.
 
 ---

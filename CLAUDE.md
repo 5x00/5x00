@@ -6,7 +6,7 @@
 - **Execution order:** [docs/EXECUTION.md](docs/EXECUTION.md), with 5 phases split into sub-phases. Its **Revisions** section overrides the plan where they conflict.
 - **References:** `docs/references/` (`ref-board`, `ref-carousel`, `ref-list`, `ref-about`). They're named by content, not by the brief's numbering.
 
-**Current phase:** 3.2 done, awaiting review. Next: 3.3 (Contact footer).
+**Current phase:** 3.3 done, awaiting review. Next: 4.1 (Work page).
 
 ## Rules
 
@@ -22,7 +22,8 @@
 - Intro: `IntroSequence` wraps lander + About (`data-intro` pending → running → done) and fires `INTRO_DONE_EVENT` on window when finished; start anything that needs final glyph positions after it. Lander images carry `data-pop`.
 - Carrom (2.3): `src/components/home/carrom/` — `world.ts` (`CarromWorld`, all tuning in `PHYS`) gets Matter.js injected (dynamic import in `CarromLetters`, slot B4 of the lander, which also renders Reset). Letters move via inline `transform` only; `#lander[data-carrom="on"]` while live. Anything else that transforms `[data-char]` must not run while it is on.
 - Selected Works (3.1): `SelectedWorks.tsx` pins (≥768px, motion) or falls back to a native snap row; arrows + readout share one position model. `ThemeZone` sets `body[data-theme="dark"]` while it spans the viewport middle.
-- All Works (3.2, R2): `AllWorks.tsx`; `?type=` is read via `useSearchParams` in `AllWorksFiltered`, wrapped in `<Suspense>` with the unfiltered list as fallback (keeps `/` static). Filters use `pushState`; rows stay in the DOM and toggle `display` so Flip animates leavers. The hover dim rule lives in `globals.css`. The footer (3.3) goes **after** the `ThemeZone` so it is light.
+- All Works (3.2, R2): `AllWorks.tsx`; `?type=` is read via `useSearchParams` in `AllWorksFiltered`, wrapped in `<Suspense>` with the unfiltered list as fallback (keeps `/` static). Filters use `pushState`; rows stay in the DOM and toggle `display` so Flip animates leavers. The hover dim rule lives in `globals.css`.
+- Footer (3.3): `@/components/site/ContactFooter` (shared with the work page; `location`/`timeZone` default to Kozhikode / Asia/Kolkata), placed **after** the `ThemeZone` so it is light. Shared bits in `@/components/ui`: `SocialLinks`, `CopyEmail`, `LiveClock` (`bracketed`), `BackToTop` (Lenis, `dur.scroll`).
 - Kill and recreate ScrollTriggers on route change; call `ScrollTrigger.refresh()` after list/carousel images load.
 
 ## Stack
