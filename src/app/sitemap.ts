@@ -6,7 +6,7 @@ import { SITE_URL } from "@/lib/site";
 /** Home + every work (plan §6). Prerendered; the content tags refresh it. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
-  cacheLife("max");
+  cacheLife("content");
   const { home, works } = await getSitemap();
   return [
     {
