@@ -1,6 +1,7 @@
 import { BoardGrid } from "@/components/board/BoardGrid";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { CopyEmail } from "@/components/ui/CopyEmail";
+import { FaceMark } from "@/components/ui/FaceMark";
 import { LiveClock } from "@/components/ui/LiveClock";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import type { SiteSettings } from "@/sanity/lib/types";
@@ -29,12 +30,15 @@ export function ContactFooter({
   timeZone?: string;
 }) {
   const headline = settings?.footerHeadline ?? "Let's make something [→]";
+  // The headline's arrow becomes the face mark (eyes follow the cursor).
+  const arrow = headline.indexOf("→");
 
   return (
     <BoardGrid
       as="footer"
       id="contact"
       aria-label="Contact"
+      className="text-ink-strong!"
       fill
       rows={{ base: 5, md: 5, lg: 4 }}
       slots={{
@@ -70,13 +74,21 @@ export function ContactFooter({
     >
       <h2
         className={[
-          "z-10 col-span-12 self-center px-(--board-gutter) font-display text-ink",
+          "z-10 col-span-12 self-center px-(--board-gutter) font-display text-ink-strong",
           "row-start-3 row-end-5 text-hero-sm",
           "md:col-start-2 md:col-end-12 md:text-hero",
           "lg:col-start-2 lg:col-end-10",
         ].join(" ")}
       >
-        {headline}
+        {arrow < 0 ? (
+          headline
+        ) : (
+          <>
+            {headline.slice(0, arrow)}
+            <FaceMark className="mx-[0.04em] -translate-y-[0.06em] align-middle" />
+            {headline.slice(arrow + 1)}
+          </>
+        )}
       </h2>
     </BoardGrid>
   );

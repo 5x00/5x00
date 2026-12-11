@@ -44,6 +44,14 @@ export const trail = {
   gap: 0.18,
 } as const;
 
+/** Footer face (FaceMark): eyelid close/open, and the random gap between blinks. */
+export const blink = {
+  close: 0.07,
+  open: 0.16,
+  minGap: 2.5,
+  maxGap: 6,
+} as const;
+
 /** Intro loader timing (plan §4.2), in seconds. */
 export const intro = {
   /** Shortest full sequence, so it never flashes. */

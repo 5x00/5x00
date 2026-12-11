@@ -10,10 +10,10 @@
   --board-bg: #ebebeb;
   --board-ink: #3a3a3a;
   --board-ink-strong: #000000; /* lander title (R3) */
-  --board-ink-strong: #000000; /* lander title (R3) */
   --board-line: #d6d6d6;
   --board-surface: #e2e2e2; /* cards */
   --board-ink-muted: #666666; /* secondary labels: 4.8:1 on the board (5.1, AA) */
+  --board-accent: #ed1c24; /* the face mark (favicon, footer); both boards */
 
   /* Board grid geometry */
   --board-gutter: 1rem; /* inner padding of every cell */
@@ -34,7 +34,6 @@
   --board-bg: #0a0a0a;
   --board-ink: #f2f2f2;
   --board-ink-strong: #ffffff;
-  --board-ink-strong: #ffffff;
   --board-line: #1e1e1e;
   --board-surface: #151515;
   --board-ink-muted: #8f8f8f; /* 6:1 on the dark board */
@@ -44,7 +43,7 @@
   --color-board: var(--board-bg);
   --color-ink: var(--board-ink);
   --color-ink-strong: var(--board-ink-strong);
-  --color-ink-strong: var(--board-ink-strong);
+  --color-accent: var(--board-accent);
   --color-line: var(--board-line);
   --color-surface: var(--board-surface);
   --color-ink-muted: var(--board-ink-muted);

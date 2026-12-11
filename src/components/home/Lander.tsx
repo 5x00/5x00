@@ -12,8 +12,8 @@ type Home = NonNullable<HomeData["home"]>;
  * Lander (R4: the lander and About are one screen; R6: no cards, no fixed
  * images).
  *
- *   top-left      [tagline], bold
- *   top-right     location (time IST), bold; round brackets by request (R6)
+ *   top-left      [tagline], medium (as the links)
+ *   top-right     location (time IST), medium; round brackets by request (R6)
  *   left          the statement; its first sentence is the carrom letters,
  *                 with [↺] Reset under it
  *   bottom-left   two untitled lists: Instagram / LinkedIn, and
@@ -46,7 +46,7 @@ export function Lander({
       {home.portrait?.asset && <NamePortrait image={home.portrait} />}
 
       {/* Top row: tagline left, location + live time right. */}
-      <div className="flex flex-col items-start gap-1 font-bold lg:contents">
+      <div className="flex flex-col items-start gap-1 font-medium lg:contents">
         {home.tagline && (
           <p
             data-slot
