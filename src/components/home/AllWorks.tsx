@@ -293,7 +293,7 @@ export function AllWorks({
       <div
         data-preview
         aria-hidden
-        className="pointer-events-none invisible absolute top-0 right-(--board-gutter) hidden aspect-[3/4] w-[min(24vw,360px)] overflow-hidden bg-surface opacity-0 md:block"
+        className="pointer-events-none invisible absolute top-0 right-[calc(var(--board-gutter)+6vw)] hidden aspect-[3/4] w-[min(30vw,460px)] overflow-hidden bg-surface opacity-0 md:block"
         style={{ borderRadius: IMAGE_RADIUS }}
       >
         {works.map((work) => {
@@ -305,7 +305,7 @@ export function AllWorks({
               src={img}
               alt=""
               fill
-              sizes="(min-width: 768px) 24vw, 1px"
+              sizes="(min-width: 768px) 30vw, 1px"
               className="object-cover opacity-0 transition-opacity duration-(--motion-fast) data-on:opacity-100 motion-reduce:transition-none"
             />
           ) : (
