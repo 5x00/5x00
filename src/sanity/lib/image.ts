@@ -18,3 +18,10 @@ export function squareImageUrl(image: SanityImage, size: number) {
     .quality(80)
     .url();
 }
+
+/** CDN URL at a given width (height optional, cropped to the hotspot). */
+export function imageUrl(image: SanityImage, width: number, height?: number) {
+  let b = builder.image(image).width(width).auto("format").quality(80);
+  if (height) b = b.height(height).fit("crop");
+  return b.url();
+}

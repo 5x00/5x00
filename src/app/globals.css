@@ -105,6 +105,14 @@ body {
   animation: intro-fallback 0s 4s forwards;
 }
 
+/* Work page header (4.1): hidden until WorkHeader's entrance runs; same
+   4s fallback as the lander. */
+[data-work-intro="pending"]
+  :is([data-work-title], [data-work-meta], [data-work-cover]) {
+  opacity: 0;
+  animation: intro-fallback 0s 4s forwards;
+}
+
 @keyframes intro-fallback {
   to {
     opacity: 1;
@@ -133,6 +141,16 @@ html[data-carrom-drag] * {
 }
 [data-works-list]:has(a:focus-visible) a:not(:focus-visible) {
   opacity: 0.5;
+}
+
+/* Other Works on the work page (4.1): the same dim, a little lighter. */
+@media (hover: hover) {
+  [data-other-works]:has(a:hover) a:not(:hover) {
+    opacity: 0.6;
+  }
+}
+[data-other-works]:has(a:focus-visible) a:not(:focus-visible) {
+  opacity: 0.6;
 }
 
 @media (prefers-reduced-motion: reduce) {

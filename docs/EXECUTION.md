@@ -172,11 +172,11 @@ Goal: the rest of the home page, scroll and theme flow included. Plan §4.4–4.
 Goal: `/work/[slug]` complete. Plan §5, plus §6 transitions.
 
 ### 4.1 Work page (plan phase 9)
-- [ ] Fixed `[←] Back` (router back if there's history, else `/`); Lenis re-synced so scroll restores
-- [ ] Grid header: title, meta cells, summary, cover (video autoplay muted loop + poster), entrance animation
-- [ ] Gallery blocks (image / video / text / pair) on the 12-col grid, ScrollTrigger batch fade-up, videos play only in view
-- [ ] Credits; Other Works grid, same-type first (open decision #5); shared footer; per-page metadata
-- [ ] Video: Mux for long media, Sanity files for short loops (open decision #6)
+- [x] Fixed `[←] Back` (router back if there's history, else `/`); Lenis re-synced so scroll restores
+- [x] Grid header: title, meta cells, summary, cover (video autoplay muted loop + poster), entrance animation
+- [x] Gallery blocks (image / video / text / pair) on the 12-col grid, ScrollTrigger batch fade-up, videos play only in view
+- [x] Credits; Other Works grid, same-type first (open decision #5); shared footer; per-page metadata
+- [x] Video: Mux for long media, Sanity files for short loops (open decision #6). Built; not yet tried with real video (the seed has none)
 - **Done when:** fixed back with scroll restore; grid header; gallery blocks; other works hover/scale.
 
 ### 4.2 Page transitions (optional, open decision #7)
