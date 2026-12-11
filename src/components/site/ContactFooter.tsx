@@ -41,14 +41,14 @@ export function ContactFooter({
         A0: <p>{location}</p>,
         B0: <LiveClock timeZone={timeZone} bracketed />,
         C1: settings && {
-          content: <SocialLinks settings={settings} email={false} />,
+          content: <SocialLinks settings={settings} className="lg:flex-col" />,
           className: "z-30 max-lg:col-span-full max-lg:row-start-2",
         },
         A4: settings?.email && {
           content: (
             <CopyEmail
               email={settings.email}
-              className="font-display text-statement underline-offset-[0.15em] hover:underline focus-visible:underline"
+              className="font-display text-xl underline-offset-4 hover:underline focus-visible:underline md:text-2xl"
             >
               {settings.email} [→]
             </CopyEmail>

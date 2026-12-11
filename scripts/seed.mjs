@@ -243,9 +243,10 @@ async function main() {
   tx.createIfNotExists({
     _id: "siteSettings",
     _type: "siteSettings",
-    email: "hello@5x00.art",
+    email: "design.subink@gmail.com",
     instagramUrl: "https://www.instagram.com/",
     linkedinUrl: "https://www.linkedin.com/",
+    showreelUrl: "https://youtu.be/fgxBCmNcXcw",
     footerHeadline: "Let's make something [→]",
     seo: {
       title: "5x00 — Subin Krishna",

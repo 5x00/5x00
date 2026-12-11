@@ -1,6 +1,7 @@
 import { CopyEmail } from "@/components/ui/CopyEmail";
 import { LiveClock } from "@/components/ui/LiveClock";
-import type { LabelValue } from "@/sanity/lib/types";
+import { SocialLinks } from "@/components/ui/SocialLinks";
+import type { LabelValue, SiteSettings } from "@/sanity/lib/types";
 
 /** Profile and contact cards (R1 About, on the lander since R4). */
 
@@ -26,15 +27,17 @@ export function ProfileCard({ facts }: { facts: LabelValue[] }) {
   );
 }
 
+/** Email, location + live time, and the external links (bold, R5). */
 export function ContactCard({
-  email,
+  settings,
   location,
   timeZone,
 }: {
-  email?: string;
+  settings: SiteSettings;
   location?: string;
   timeZone?: string;
 }) {
+  const email = settings?.email;
   return (
     <dl className="grid content-start gap-y-5 rounded-lg border border-line bg-board/80 p-5 text-sm font-medium backdrop-blur-sm transition-colors duration-(--motion-theme)">
       {email && (
@@ -55,6 +58,14 @@ export function ContactCard({
             {location}
             <br />
             <LiveClock timeZone={timeZone} className="opacity-70" />
+          </dd>
+        </div>
+      )}
+      {settings && (
+        <div>
+          <CardLabel>Links</CardLabel>
+          <dd>
+            <SocialLinks settings={settings} className="font-bold" />
           </dd>
         </div>
       )}

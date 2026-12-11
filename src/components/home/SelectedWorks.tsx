@@ -201,7 +201,10 @@ export function SelectedWorks({ works }: { works: SelectedWork[] }) {
       aria-labelledby="selected-works-title"
       className="group/sw relative text-label text-ink"
     >
-      <div data-sw-pin className="flex flex-col pt-[4svh] md:h-svh md:pt-0">
+      <div
+        data-sw-pin
+        className="flex flex-col pt-[4svh] md:h-svh md:pt-[7svh]"
+      >
         {/* Label row, on the board's columns. */}
         <div className="grid min-h-(--board-label-h) grid-cols-2 lg:grid-cols-[30fr_37fr_33fr]">
           <h2
@@ -226,7 +229,7 @@ export function SelectedWorks({ works }: { works: SelectedWork[] }) {
         >
           <ul
             data-sw-track
-            className="relative flex h-full w-max items-center gap-(--board-gutter) px-(--board-gutter) [--card-w:78vw] md:[--card-w:min(38vw,calc((100svh-var(--board-label-h)-10rem)*0.75))] lg:[--card-w:min(22vw,calc((100svh-var(--board-label-h)-10rem)*0.75))]"
+            className="relative flex h-full w-max items-center gap-(--board-gutter) px-(--board-gutter) [--card-w:78vw] md:[--card-w:min(38vw,calc((93svh-var(--board-label-h)-10rem)*0.75))] lg:[--card-w:min(22vw,calc((93svh-var(--board-label-h)-10rem)*0.75))]"
           >
             {works.map((work) => (
               <li key={work._id} className="w-(--card-w) shrink-0 snap-start">

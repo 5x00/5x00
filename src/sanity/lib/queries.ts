@@ -29,7 +29,7 @@ const MEDIA_COUNTS = /* groq */ `
 const TYPE = /* groq */ `{ _id, title, "slug": slug.current }`;
 
 const SITE_SETTINGS = /* groq */ `*[_id == "siteSettings"][0]{
-  email, instagramUrl, linkedinUrl, footerHeadline,
+  email, instagramUrl, linkedinUrl, showreelUrl, portfolioUrl, footerHeadline,
   seo { title, description, ogImage ${IMAGE} }
 }`;
 

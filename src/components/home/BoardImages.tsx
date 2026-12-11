@@ -13,7 +13,8 @@ import type { SanityImage } from "@/sanity/lib/types";
  *   - lg: portrait + all 6 lander images, in the gaps around the statement
  *     (left) and the socials / cards (right column)
  * Every image pops in during the loader (2.2, `data-pop`, in DOM order) and
- * is a static collider for the carrom letters (2.3).
+ * is a static collider for the carrom letters (2.3). <ImageRepel> moves
+ * and scales them away from the cursor (R5).
  */
 
 type Slot = { className: string; sizes: string };
@@ -72,6 +73,7 @@ export function BoardImages({
   return (
     <div
       aria-hidden
+      data-board-layer
       className="pointer-events-none absolute inset-x-0 top-0 h-full overflow-x-clip"
     >
       {items.map(({ image, slot }, i) =>

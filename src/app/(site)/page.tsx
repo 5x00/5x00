@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { ContactFooter } from "@/components/site/ContactFooter";
 import { AllWorks, AllWorksFiltered } from "@/components/home/AllWorks";
 import { BoardImages } from "@/components/home/BoardImages";
+import { ImageRepel } from "@/components/home/ImageRepel";
 import { IntroSequence } from "@/components/home/IntroSequence";
 import { Lander } from "@/components/home/Lander";
 import { SelectedWorks } from "@/components/home/SelectedWorks";
@@ -26,6 +27,7 @@ export default async function Home() {
           IntroSequence (2.2) assembles the lander on first paint. */}
       <IntroSequence>
         <BoardImages lander={home.heroImages ?? []} portrait={home.portrait} />
+        <ImageRepel />
         <Lander home={home} settings={settings} />
       </IntroSequence>
       {/* Dark from Selected Works through the All Works list (3.2), back to

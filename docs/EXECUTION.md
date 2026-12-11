@@ -51,6 +51,14 @@ Where these conflict with the plan, **these win**.
 - **Selected Works: 6**, not 9 (schema rule, query slice, seed; the seeded home page was trimmed to its first 6).
 - Schema: `heroLine1/2` (now the sr-only heading), `boardLabels` and `aboutImages` are kept but no longer shown; their Studio descriptions say so.
 
+### R5 — 2026-12-11: links, tagline, image repel
+
+- **Tagline** `[CREATIVE DIRECTION & PRODUCTION]` moves to the lander's top-left corner, bold.
+- **Links** move into the contact card (bold): Instagram, LinkedIn, **Showreel** and **Portfolio** (new `siteSettings.showreelUrl` / `portfolioUrl`; Portfolio shows `[ Soon ]` until set). The footer shows the same links.
+- **Email** is `design.subink@gmail.com` (set in Site settings); the footer email is smaller (`text-xl`/`text-2xl` instead of `text-statement`).
+- **Image repel:** on pointer devices with motion, the lander images move away from the cursor and grow as it nears (`ImageRepel`, tuning in `REPEL`), after the intro; off-screen it idles. The carrom colliders stay at the images' rest positions.
+- **Selected Works** label row sits lower (7svh from the top while pinned).
+
 ## Overview
 
 | #   | Execution phase   | Plan phases                   | Status      |

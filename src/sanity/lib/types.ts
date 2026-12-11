@@ -33,6 +33,8 @@ export type SiteSettings = {
   email: string;
   instagramUrl?: string;
   linkedinUrl?: string;
+  showreelUrl?: string;
+  portfolioUrl?: string;
   footerHeadline?: string;
   seo?: { title?: string; description?: string; ogImage?: SanityImage | null };
 } | null;

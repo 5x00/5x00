@@ -292,6 +292,19 @@ export const siteSettings = defineType({
     defineField({ name: "instagramUrl", title: "Instagram URL", type: "url" }),
     defineField({ name: "linkedinUrl", title: "LinkedIn URL", type: "url" }),
     defineField({
+      name: "showreelUrl",
+      title: "Showreel URL",
+      description: "e.g. a YouTube link. Shown in the contact card and footer.",
+      type: "url",
+    }),
+    defineField({
+      name: "portfolioUrl",
+      title: "Portfolio URL",
+      description:
+        'Portfolio PDF or page. Until set, the site shows "Portfolio [ Soon ]".',
+      type: "url",
+    }),
+    defineField({
       name: "footerHeadline",
       title: "Footer headline",
       type: "string",
