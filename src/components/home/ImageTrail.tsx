@@ -13,10 +13,16 @@ const TRAIL = {
   spacing: 90,
   /** Images waiting to fade; past this the oldest go at once (quickly). */
   max: 12,
-  /** Image size: share of the viewport's shorter side, clamped in px. */
+  /** Base image size: share of the viewport's shorter side, clamped in px. */
   size: 0.2,
   minPx: 110,
   maxPx: 240,
+  /**
+   * Mouse speed grows the images (and their spacing): at `slow` px/ms or
+   * less they are the base size, at `fast` or more `max` times it. Speed is
+   * smoothed over pointer events (`smooth` = weight of each new sample).
+   */
+  speed: { slow: 0.3, fast: 2.5, max: 1.8, smooth: 0.25 },
   /** Random tilt either way, in degrees. */
   tilt: 6,
   /** Starting scale of the pop-in. */
@@ -37,7 +43,8 @@ type Item = { img: HTMLImageElement; readyAt: number };
  * Hover trail over the lander's empty space (R6; R7: the whole lander
  * except text). Moving the mouse drops the next image under the cursor every
  * TRAIL.spacing px; each eases in (trail.appear), holds, then the images fade
- * out one by one, oldest first, trail.gap apart. Touch: one image per tap.
+ * out one by one, oldest first, trail.gap apart. Faster mouse movement spawns
+ * bigger images, further apart (TRAIL.speed). Touch: one image per tap.
  * Reduced motion: opacity only (no scale, no tilt). Starts after the intro.
  */
 export function ImageTrail({ images }: { images: string[] }) {
@@ -93,15 +100,32 @@ export function ImageTrail({ images }: { images: string[] }) {
         pump();
       };
 
-      const spawn = (clientX: number, clientY: number) => {
+      // Smoothed pointer speed (px/ms) → size multiplier, 1 … TRAIL.speed.max.
+      let speed = 0;
+      let sample: { x: number; y: number; t: number } | null = null;
+      const track = (e: PointerEvent) => {
+        if (sample) {
+          const dt = Math.max(1, e.timeStamp - sample.t);
+          const v = Math.hypot(e.clientX - sample.x, e.clientY - sample.y) / dt;
+          speed += (v - speed) * TRAIL.speed.smooth;
+        }
+        sample = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+      };
+      const growth = () => {
+        const { slow, fast, max } = TRAIL.speed;
+        return 1 + (max - 1) * gsap.utils.clamp(0, 1, (speed - slow) / (fast - slow));
+      };
+
+      const spawn = (clientX: number, clientY: number, scale = 1) => {
         const box = layer.getBoundingClientRect();
-        const size = Math.min(
+        const base = Math.min(
           TRAIL.maxPx,
           Math.max(
             TRAIL.minPx,
             Math.min(window.innerWidth, window.innerHeight) * TRAIL.size,
           ),
         );
+        const size = base * scale;
         const img = document.createElement("img");
         img.src = images[next];
         next = (next + 1) % images.length;
@@ -152,15 +176,18 @@ export function ImageTrail({ images }: { images: string[] }) {
 
       const onMove = (e: PointerEvent) => {
         if (e.pointerType === "touch") return;
+        track(e);
         if ("carromDrag" in document.documentElement.dataset) return;
         if (onText(e)) return;
+        const scale = growth();
         if (
           last &&
-          Math.hypot(e.clientX - last.x, e.clientY - last.y) < TRAIL.spacing
+          Math.hypot(e.clientX - last.x, e.clientY - last.y) <
+            TRAIL.spacing * scale
         )
           return;
         last = { x: e.clientX, y: e.clientY };
-        spawn(e.clientX, e.clientY);
+        spawn(e.clientX, e.clientY, scale);
       };
 
       const onDown = (e: PointerEvent) => {
@@ -168,7 +195,11 @@ export function ImageTrail({ images }: { images: string[] }) {
         spawn(e.clientX, e.clientY);
       };
 
-      const onLeave = () => (last = null);
+      const onLeave = () => {
+        last = null;
+        sample = null;
+        speed = 0;
+      };
 
       const start = () => {
         // Warm the cache so the first images don't pop in empty.

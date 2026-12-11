@@ -3,13 +3,16 @@
  *
  *   node --env-file=.env.local scripts/import-works.mjs            encode + upload + write
  *   node --env-file=.env.local scripts/import-works.mjs --encode   encode only (no Sanity)
+ *   … --overwrite   also replace existing works / types and reset the home
+ *                   page fields (discards Studio edits to them)
  *
  * Sources are the original project files on disk (paths below) plus the
  * images embedded in Portfolio-2026-Motion.pdf, pre-extracted to
  * `.media-cache/pdf/pNN_i.jpg` (page, index). Encodes are cached in
  * `.media-cache/out/`, uploads in `.media-cache/uploads.json`, so re-runs only
- * do what changed. Work documents use fixed `work-<slug>` ids and are
- * replaced on every run: edit in Studio afterwards only if you won't re-run.
+ * do what changed. Work documents use fixed `work-<slug>` ids. Without
+ * --overwrite a re-run only creates works (and fields) that don't exist yet,
+ * so edits made in Studio are kept.
  */
 import { createClient } from "@sanity/client";
 import { createHash } from "node:crypto";
@@ -28,6 +31,7 @@ import {
 } from "./lib/media.mjs";
 
 const ENCODE_ONLY = process.argv.includes("--encode");
+const OVERWRITE = process.argv.includes("--overwrite");
 
 // ---------------------------------------------------------------- sources
 const EXP = "E:/Work/day-dream.studio/Explorations";
@@ -621,6 +625,10 @@ const SELECTED = [
   "pony-brand-visual-systems",
 ];
 
+/** The lander statement; its first sentence is the carrom letters. */
+const ABOUT =
+  "Hello, I'm Subin Krishna. Creative technologist working across CG and AI. I direct and produce films, build generative image pipelines for print and campaign work, design brand visual systems, and write the tools that make that work faster.";
+
 /** The lander's image trail (at least 6), from website/assets/lander-new. */
 const TRAIL = [
   ["(croped)new_KV6_Non-Urban KV4.png", "A red Toyota Glanza on a sunflower-lined farm road"],
@@ -775,9 +783,16 @@ async function main() {
     refs.set(specKey(spec), uploaded[`${dataset}:${sha}`]);
   });
 
+  // Default: only fill in what is missing, so Studio edits survive a re-run.
+  // --overwrite: replace works and types and reset the home page fields.
+  const put = (doc) =>
+    OVERWRITE ? tx.createOrReplace(doc) : tx.createIfNotExists(doc);
+  const fill = (p, fields) =>
+    OVERWRITE ? p.set(fields) : p.setIfMissing(fields);
+
   const tx = client.transaction();
   TYPES.forEach((t, order) =>
-    tx.createOrReplace({
+    put({
       _id: `seed-workType-${t.slug}`,
       _type: "workType",
       title: t.title,
@@ -785,18 +800,19 @@ async function main() {
       order,
     }),
   );
-  resolve(works, refs).forEach((doc) => tx.createOrReplace(doc));
+  resolve(works, refs).forEach(put);
   tx.patch("homePage", (p) =>
-    p.set({
+    fill(p, {
       selectedWorks: SELECTED.map((slug) =>
         member({ _type: "reference", _ref: `work-${slug}` }),
       ),
       heroImages: resolve(trail, refs),
       portrait: resolve(portrait, refs),
+      aboutText: ABOUT,
     }),
   );
   tx.patch("siteSettings", (p) =>
-    p.set({
+    fill(p, {
       instagramUrl: "https://www.instagram.com/5x00.art/",
       linkedinUrl: "https://www.linkedin.com/in/5x00/",
     }),

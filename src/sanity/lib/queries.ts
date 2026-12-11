@@ -52,6 +52,7 @@ export const HOME_QUERY = defineQuery(`{
   "works": *[_type == "work" && defined(slug.current)] | order(orderRank){
     _id, title, "slug": slug.current,
     thumbnail ${IMAGE},
+    cardImage ${IMAGE},
     "types": workTypes[]->${TYPE}
   },
   "workTypes": *[_type == "workType"

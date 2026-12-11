@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Image } from "next-sanity/image";
 import { useRef } from "react";
 import { Flip, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { IMAGE_RADIUS } from "@/lib/board";
 import { dur, ease } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
 import type { WorkListItem, WorkTypeRef } from "@/sanity/lib/types";
@@ -33,7 +34,8 @@ export function AllWorksFiltered(props: Props) {
  * - Every row stays in the DOM; filtering toggles `display`, so GSAP Flip can
  *   fade leavers out, slide stayers, and fade new rows up (≤ dur.base).
  * - Hover (pointer devices) / focus-visible: the name and the rounded
- *   thumbnail scale up slightly; other rows dim (globals.css).
+ *   thumbnail scale up slightly; other rows dim (globals.css); the work's
+ *   card image shows in the right column beside the row (md+).
  */
 export function AllWorks({
   works,
@@ -41,6 +43,11 @@ export function AllWorks({
   active = null,
 }: Props & { active?: string | null }) {
   const root = useRef<HTMLElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  const preview = useRef<{
+    show: (index: number, row: HTMLElement) => void;
+    hide: () => void;
+  } | null>(null);
   const applied = useRef<string | null | undefined>(undefined);
 
   const visible = active
@@ -131,6 +138,56 @@ export function AllWorks({
     { scope: root },
   );
 
+  // Hover preview: slides to the hovered row (clamped to the list), crossfades
+  // to its work's image; fades out when the pointer leaves the list.
+  useGSAP(
+    () => {
+      const w = wrap.current;
+      const box = w?.querySelector<HTMLElement>("[data-preview]");
+      if (!w || !box) return;
+      const imgs = Array.from(box.querySelectorAll("[data-preview-img]"));
+      const reduced = prefersReducedMotion();
+      const toY = reduced
+        ? null
+        : gsap.quickTo(box, "y", { duration: dur.base, ease: ease.out });
+      let on = false;
+      const fade = (show: boolean) =>
+        gsap.to(box, {
+          autoAlpha: show ? 1 : 0,
+          duration: dur.fast,
+          ease: ease.out,
+          overwrite: "auto",
+        });
+
+      preview.current = {
+        show(i, row) {
+          if (!box.offsetParent) return; // hidden below md
+          const r = row.getBoundingClientRect();
+          const top = w.getBoundingClientRect().top;
+          const y = gsap.utils.clamp(
+            0,
+            Math.max(0, w.offsetHeight - box.offsetHeight),
+            r.top - top + r.height / 2 - box.offsetHeight / 2,
+          );
+          if (on && toY) toY(y);
+          else gsap.set(box, { y });
+          imgs.forEach((img, j) => img.toggleAttribute("data-on", j === i));
+          if (!on) fade(true);
+          on = true;
+        },
+        hide() {
+          if (!on) return;
+          on = false;
+          fade(false);
+        },
+      };
+      return () => {
+        preview.current = null;
+      };
+    },
+    { scope: wrap },
+  );
+
   const select = (slug: string | null) => (e: React.MouseEvent) => {
     // Plain clicks only; let modified clicks open a new tab.
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -181,11 +238,20 @@ export function AllWorks({
         </nav>
       </div>
 
+      <div
+        ref={wrap}
+        className="relative mt-[6svh]"
+        onPointerLeave={() => preview.current?.hide()}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+            preview.current?.hide();
+        }}
+      >
       <ul
         data-works-list
-        className="mt-[6svh] px-(--board-gutter) font-sans text-lead text-ink-strong"
+        className="px-(--board-gutter) font-sans text-lead text-ink-strong"
       >
-        {works.map((work) => (
+        {works.map((work, i) => (
           <li
             key={work._id}
             data-work-row
@@ -193,6 +259,11 @@ export function AllWorks({
           >
             <Link
               href={`/work/${work.slug}`}
+              onPointerEnter={(e) => {
+                if (e.pointerType !== "touch")
+                  preview.current?.show(i, e.currentTarget);
+              }}
+              onFocus={(e) => preview.current?.show(i, e.currentTarget)}
               className="group flex items-center gap-[0.14em] py-[0.02em] transition-opacity duration-(--motion-base) ease-expo-out outline-none max-md:min-h-6"
             >
               <span className="relative size-[0.7em] shrink-0 overflow-hidden rounded-[0.12em] bg-surface transition-transform duration-(--motion-base) ease-expo-out group-hover:scale-[1.06] group-focus-visible:scale-[1.06] motion-reduce:transition-none">
@@ -216,6 +287,33 @@ export function AllWorks({
           </li>
         ))}
       </ul>
+
+      {/* Hover / focus preview, right column (md+). One image per work,
+          stacked; the active one is shown (data-on). Decorative. */}
+      <div
+        data-preview
+        aria-hidden
+        className="pointer-events-none invisible absolute top-0 right-(--board-gutter) hidden aspect-[3/4] w-[min(24vw,360px)] overflow-hidden bg-surface opacity-0 md:block"
+        style={{ borderRadius: IMAGE_RADIUS }}
+      >
+        {works.map((work) => {
+          const img = work.cardImage?.asset ? work.cardImage : work.thumbnail;
+          return img?.asset ? (
+            <Image
+              key={work._id}
+              data-preview-img
+              src={img}
+              alt=""
+              fill
+              sizes="(min-width: 768px) 24vw, 1px"
+              className="object-cover opacity-0 transition-opacity duration-(--motion-fast) data-on:opacity-100 motion-reduce:transition-none"
+            />
+          ) : (
+            <span key={work._id} data-preview-img />
+          );
+        })}
+      </div>
+      </div>
     </section>
   );
 }

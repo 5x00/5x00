@@ -32,8 +32,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Trail image edge in CDN px (about 2x its largest on-screen size). */
-const TRAIL_PX = 480;
+/** Trail image edge in CDN px (about 2x its usual on-screen size; fast moves
+ * grow images up to 1.8x, so the largest are close to 1x). */
+const TRAIL_PX = 720;
 
 export default async function Home() {
   const { home, works, workTypes, settings } = await getHome();
@@ -47,8 +48,9 @@ export default async function Home() {
     );
   }
 
-  // R6: the lander has no fixed images; these feed the hover trail.
-  const trailImages = [...(home.heroImages ?? []), home.portrait]
+  // R6: the lander has no fixed images; these feed the hover trail. The
+  // portrait is not in it: it shows on hovering the name (NamePortrait).
+  const trailImages = (home.heroImages ?? [])
     .filter((img) => img?.asset)
     .map((img) => squareImageUrl(img, TRAIL_PX));
 

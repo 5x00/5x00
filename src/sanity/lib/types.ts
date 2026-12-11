@@ -44,6 +44,8 @@ export type WorkListItem = {
   title: string;
   slug: string;
   thumbnail: SanityImage;
+  /** 3:4 card, for the All Works hover preview (home query only). */
+  cardImage?: SanityImage;
   types: WorkTypeRef[];
 };
 

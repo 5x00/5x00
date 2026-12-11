@@ -16,14 +16,21 @@ export function splitLead(text: string): { lead: string | null; rest: string } {
   return { lead: match[1], rest: text.slice(match[0].length) };
 }
 
+/** Lower-case letters only, to match "Krishna." against "Krishna". */
+const bare = (word: string) => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
 export function Statement({
   text,
+  name,
   className = "",
 }: {
   text: string;
+  /** Words of the lead that match this get `data-name` (NamePortrait). */
+  name?: string;
   className?: string;
 }) {
   const { lead, rest } = splitLead(text.trim());
+  const nameWords = new Set((name ?? "").split(/\s+/).map(bare).filter(Boolean));
   return (
     <p data-statement className={className}>
       <span className="sr-only">{text}</span>
@@ -31,7 +38,7 @@ export function Statement({
       <span aria-hidden data-text>
         {lead && (
           <span data-lead>
-            <Glyphs text={lead} />
+            <Glyphs text={lead} nameWords={nameWords} />
           </span>
         )}
         {lead && rest && " "}
@@ -42,14 +49,23 @@ export function Statement({
 }
 
 /** Words stay unbreakable; each character is its own inline-block span. */
-function Glyphs({ text }: { text: string }) {
+function Glyphs({
+  text,
+  nameWords,
+}: {
+  text: string;
+  nameWords: Set<string>;
+}) {
   const words = text.split(" ").filter(Boolean);
   return (
     <>
       {words.map((word, w) => (
         <span key={w}>
           {w > 0 && " "}
-          <span className="inline-block whitespace-nowrap">
+          <span
+            data-name={nameWords.has(bare(word)) ? "" : undefined}
+            className="inline-block whitespace-nowrap"
+          >
             {Array.from(word).map((char, c) => (
               <span key={c} data-char className="inline-block">
                 {char}

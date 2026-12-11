@@ -3,6 +3,7 @@ import { SocialList, WorkList } from "@/components/ui/SocialLinks";
 import type { HomeData } from "@/sanity/lib/types";
 import { CarromLetters } from "./carrom/CarromLetters";
 import { ImageTrail } from "./ImageTrail";
+import { NamePortrait } from "./NamePortrait";
 import { Statement } from "./Statement";
 
 type Home = NonNullable<HomeData["home"]>;
@@ -19,6 +20,8 @@ type Home = NonNullable<HomeData["home"]>;
  *                 Portfolio / Showreel / email
  *   anywhere else <ImageTrail>: hovering the empty board (not text)
  *                 spawns images that fade out one by one (R7)
+ *   bottom-right  <NamePortrait>: the portrait, only while the name in the
+ *                 statement is hovered (lg+, hover devices)
  *   <lg           one column
  *
  * Stacking: trail images < statement letters < text and links. Every block
@@ -40,6 +43,7 @@ export function Lander({
       className="relative isolate grid min-h-svh grid-cols-1 content-between gap-y-10 p-(--board-gutter) text-label text-ink lg:grid-cols-[1fr_auto] lg:grid-rows-[auto_1fr_auto] lg:content-normal lg:gap-y-0"
     >
       <ImageTrail images={trailImages} />
+      {home.portrait?.asset && <NamePortrait image={home.portrait} />}
 
       {/* Top row: tagline left, location + live time right. */}
       <div className="flex flex-col items-start gap-1 font-bold lg:contents">
@@ -70,6 +74,7 @@ export function Lander({
         </h1>
         <Statement
           text={home.aboutText}
+          name={home.heroLine2}
           className="font-sans text-lead text-ink-strong"
         />
         <div data-slot className="z-30 min-h-[1.25em] self-start">
