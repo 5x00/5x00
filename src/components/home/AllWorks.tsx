@@ -133,12 +133,12 @@ export function AllWorks({
       <div className="grid gap-y-2 lg:grid-cols-[30fr_70fr]">
         <h2 id="all-works-title" className="px-(--board-gutter) uppercase">
           All Works{" "}
-          <span className="tabular-nums opacity-60">
+          <span className="text-ink-muted tabular-nums">
             [ {pad(visible.length)} ]
           </span>
         </h2>
         <nav aria-label="Filter works by type" className="px-(--board-gutter)">
-          <ul className="flex flex-wrap gap-x-5 gap-y-1 uppercase">
+          <ul className="flex flex-wrap gap-x-5 uppercase">
             {filters.map(({ slug, title }) => {
               const on = slug === active;
               return (
@@ -147,7 +147,7 @@ export function AllWorks({
                     href={slug ? `?type=${slug}` : "?"}
                     onClick={select(slug)}
                     aria-current={on ? "true" : undefined}
-                    className={`transition-opacity duration-(--motion-fast) focus-visible:underline ${on ? "opacity-100" : "opacity-40 hover:opacity-100"}`}
+                    className={`inline-flex min-h-6 items-center transition-colors duration-(--motion-fast) focus-visible:underline ${on ? "text-ink" : "text-ink-muted hover:text-ink"}`}
                   >
                     {on ? `[ ${title} ]` : title}
                   </a>

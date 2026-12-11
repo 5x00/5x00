@@ -7,7 +7,8 @@ import { hasInAppHistory } from "@/lib/nav-history";
 /**
  * [←] Back, fixed in the label row (plan §5). Router back when the visitor
  * came from inside the site (home comes back at its scroll position), else
- * "/". Difference blend so it reads over images and the dark board alike.
+ * "/". A small board-coloured pill behind it keeps it readable (AA) over
+ * the cover and gallery images; the text stays on the gutter line.
  */
 export function BackButton() {
   const router = useRouter();
@@ -20,7 +21,7 @@ export function BackButton() {
         if (hasInAppHistory()) router.back();
         else router.push("/");
       }}
-      className="fixed top-0 left-0 z-50 p-(--board-gutter) text-label font-bold text-white underline-offset-4 mix-blend-difference hover:underline focus-visible:underline"
+      className="fixed top-[calc(var(--board-gutter)-0.25rem)] left-[calc(var(--board-gutter)-0.625rem)] z-50 rounded-full bg-board/85 px-2.5 py-1 text-label font-bold text-ink underline-offset-4 backdrop-blur-sm hover:underline focus-visible:underline"
     >
       [←] Back
     </Link>

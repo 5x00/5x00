@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { NavHistory } from "@/lib/nav-history";
 
@@ -8,6 +9,9 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
     <SmoothScroll>
       <NavHistory />
       {children}
+      {/* Open decision (plan §6): Vercel Analytics on. No cookies; it only
+          reports on Vercel deployments. */}
+      <Analytics />
     </SmoothScroll>
   );
 }

@@ -22,7 +22,9 @@ const span = (layout?: string) =>
 function Caption({ text }: { text?: string }) {
   if (!text) return null;
   return (
-    <figcaption className="mt-2 uppercase opacity-60">[ {text} ]</figcaption>
+    <figcaption className="mt-2 text-ink-muted uppercase">
+      [ {text} ]
+    </figcaption>
   );
 }
 

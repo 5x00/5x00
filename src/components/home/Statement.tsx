@@ -1,9 +1,11 @@
 /**
  * The lander statement (R4). Its first sentence, if short, is split into one
  * aria-hidden span per glyph (`data-char`): the loader reveals them and the
- * carrom physics (2.3) lets you flick them. The rest of the text fades in
- * after them (`data-slot`, picked up by IntroSequence). The real text is in
- * an sr-only copy for assistive tech.
+ * carrom physics (2.3) lets you flick them. The rest of the text is the
+ * page's LCP element (5.1), so it is visible from first paint: the whole
+ * paragraph only rises into place by CSS (globals.css), while the letters
+ * still come in with the JS intro. The real text is in an sr-only copy for
+ * assistive tech.
  */
 const LEAD_MAX = 48;
 
@@ -33,11 +35,7 @@ export function Statement({
           </span>
         )}
         {lead && rest && " "}
-        {rest && (
-          <span data-slot className="whitespace-pre-line">
-            {rest}
-          </span>
-        )}
+        {rest && <span className="whitespace-pre-line">{rest}</span>}
       </span>
     </p>
   );

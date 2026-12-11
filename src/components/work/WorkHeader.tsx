@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import { IMAGE_RADIUS } from "@/lib/board";
 import { gsap, SplitText, useGSAP } from "@/lib/gsap";
 import { dur, ease, intro, stagger } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
@@ -9,9 +8,6 @@ import type { WorkPageData } from "@/sanity/lib/types";
 import { Media } from "./Media";
 
 type Work = NonNullable<WorkPageData["work"]>;
-
-const CLIP_CLOSED = `inset(100% 0% 0% 0% round ${IMAGE_RADIUS})`;
-const CLIP_OPEN = `inset(0% 0% 0% 0% round ${IMAGE_RADIUS})`;
 
 /**
  * Work page header on the board's columns (plan §5):
@@ -22,9 +18,10 @@ const CLIP_OPEN = `inset(0% 0% 0% 0% round ${IMAGE_RADIUS})`;
  *   cover       full width, rounded
  *
  * Entrance (shorter than the lander's): the title's letters rise in, then
- * the meta cells, while the cover opens with a clip-path. The server renders
- * data-work-intro="pending", which CSS uses to hide those parts until this
- * runs (4s fallback, as on home). Reduced motion: one plain fade.
+ * the meta cells. The server renders data-work-intro="pending", which CSS
+ * uses to hide those parts until this runs (4s fallback, as on home).
+ * Reduced motion: one plain fade. The cover (the LCP element) opens with a
+ * CSS clip animation from first paint instead (globals.css, 5.1).
  */
 export function WorkHeader({ work }: { work: Work }) {
   const root = useRef<HTMLElement>(null);
@@ -35,13 +32,12 @@ export function WorkHeader({ work }: { work: Work }) {
       if (!el) return;
       const title = el.querySelector<HTMLElement>("[data-work-title]");
       const cells = el.querySelectorAll("[data-work-meta]");
-      const cover = el.querySelector("[data-work-cover]");
       const done = () => (el.dataset.workIntro = "done");
 
       if (prefersReducedMotion()) {
         el.dataset.workIntro = "running";
         gsap.fromTo(
-          [title, cells, cover],
+          [title, cells],
           { opacity: 0 },
           { opacity: 1, duration: intro.reduced, onComplete: done },
         );
@@ -53,7 +49,6 @@ export function WorkHeader({ work }: { work: Work }) {
         : null;
       gsap.set(split?.chars ?? [], { yPercent: 100 });
       gsap.set(cells, { opacity: 0, y: 16 });
-      gsap.set(cover, { clipPath: CLIP_CLOSED });
       el.dataset.workIntro = "running";
 
       gsap
@@ -64,11 +59,6 @@ export function WorkHeader({ work }: { work: Work }) {
           ease: ease.out,
           stagger: stagger.chars,
         })
-        .to(
-          cover,
-          { clipPath: CLIP_OPEN, duration: dur.slow, ease: ease.out },
-          dur.fast,
-        )
         .to(
           cells,
           {
@@ -107,7 +97,7 @@ export function WorkHeader({ work }: { work: Work }) {
       <div className="mt-[8svh] grid grid-cols-2 gap-x-(--board-gutter) gap-y-6 lg:grid-cols-[15fr_15fr_18.5fr_18.5fr_33fr]">
         {meta.map(({ label, value }) => (
           <dl key={label} data-work-meta>
-            <dt className="uppercase opacity-60">[ {label} ]</dt>
+            <dt className="text-ink-muted uppercase">[ {label} ]</dt>
             <dd className="mt-1 font-medium text-ink-strong">{value}</dd>
           </dl>
         ))}
@@ -136,7 +126,15 @@ export function WorkHeader({ work }: { work: Work }) {
       </div>
 
       {work.cover && (
-        <div data-work-cover className="mt-[6svh]">
+        <div
+          data-work-cover
+          className="mt-[6svh]"
+          // The CSS reveal plays once (globals.css).
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget)
+              e.currentTarget.dataset.shown = "";
+          }}
+        >
           <Media
             media={work.cover}
             sizes="100vw"

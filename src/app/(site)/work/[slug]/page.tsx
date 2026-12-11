@@ -8,6 +8,7 @@ import { WorkGallery } from "@/components/work/WorkGallery";
 import { WorkHeader } from "@/components/work/WorkHeader";
 import { getWork, getWorkSlugs } from "@/sanity/lib/content";
 import { imageUrl } from "@/sanity/lib/image";
+import { jsonLd, PERSON_NAME, SITE_URL } from "@/lib/site";
 
 const OG = { width: 1200, height: 630 } as const;
 
@@ -25,9 +26,12 @@ export async function generateMetadata({
   if (!work) return {};
   const ogSource = work.cover?.image ?? work.cover?.poster;
   return {
-    title: `${work.title} — 5x00`,
+    title: work.title,
     description: work.summary ?? settings?.seo?.description,
+    alternates: { canonical: `/work/${work.slug}` },
     openGraph: {
+      type: "article",
+      url: `/work/${work.slug}`,
       title: work.title,
       description: work.summary ?? undefined,
       images: ogSource?.asset
@@ -47,8 +51,29 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
   const { work, others, settings } = await getWork(slug);
   if (!work) notFound();
 
+  const cover = work.cover?.image ?? work.cover?.poster;
+  // Structured data (plan §6): the work, credited to Subin.
+  const creativeWork = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: work.title,
+    url: `${SITE_URL}/work/${work.slug}`,
+    description: work.summary,
+    image: cover?.asset ? imageUrl(cover, OG.width, OG.height) : undefined,
+    dateCreated: work.year ? String(work.year) : undefined,
+    genre: work.types?.map((t) => t.title),
+    creator: { "@type": "Person", name: PERSON_NAME, url: SITE_URL },
+    ...(work.client
+      ? { sourceOrganization: { "@type": "Organization", name: work.client } }
+      : {}),
+  };
+
   return (
     <main className="flex-1">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={jsonLd(creativeWork)}
+      />
       <BackButton />
       <WorkHeader work={work} />
       <WorkGallery blocks={work.gallery ?? []} />

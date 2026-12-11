@@ -14,7 +14,7 @@ export function WorkCredits({ credits }: { credits: LabelValue[] }) {
       <dl className="grid grid-cols-2 gap-x-(--board-gutter) gap-y-4 md:grid-cols-3">
         {credits.map(({ label, value }, i) => (
           <div key={i}>
-            <dt className="uppercase opacity-60">[ {label} ]</dt>
+            <dt className="text-ink-muted uppercase">[ {label} ]</dt>
             <dd className="mt-1 font-medium text-ink-strong">{value}</dd>
           </div>
         ))}

@@ -21,7 +21,9 @@ export function OtherWorks({ works }: { works: WorkListItem[] }) {
     >
       <h2 id="other-works-title" className="uppercase">
         Other Works{" "}
-        <span className="tabular-nums opacity-60">[ {pad(works.length)} ]</span>
+        <span className="text-ink-muted tabular-nums">
+          [ {pad(works.length)} ]
+        </span>
       </h2>
       <Reveal className="mt-[4svh]">
         <ul
@@ -54,7 +56,7 @@ export function OtherWorks({ works }: { works: WorkListItem[] }) {
                 <span className="mt-2 block font-bold text-ink-strong group-focus-visible:underline">
                   {work.title}
                 </span>
-                <span className="block uppercase opacity-60">
+                <span className="block text-ink-muted uppercase">
                   {work.types?.map((t) => t.title).join(", ")}
                 </span>
               </Link>

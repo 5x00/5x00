@@ -85,6 +85,14 @@ export const WORK_QUERY = defineQuery(`{
   "settings": ${SITE_SETTINGS}
 }`);
 
+/** Sitemap: every work's slug and last edit. */
+export const SITEMAP_QUERY = defineQuery(`{
+  "home": *[_id == "homePage"][0]._updatedAt,
+  "works": *[_type == "work" && defined(slug.current)] | order(orderRank){
+    "slug": slug.current, _updatedAt
+  }
+}`);
+
 export const WORK_SLUGS_QUERY = defineQuery(
   `*[_type == "work" && defined(slug.current)].slug.current`,
 );

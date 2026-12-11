@@ -234,7 +234,16 @@ export function IntroSequence({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div ref={root} data-intro="pending" className="relative">
+    <div
+      ref={root}
+      data-intro="pending"
+      className="relative"
+      // The statement's CSS rise (5.1, globals.css) plays once.
+      onAnimationEnd={(e) => {
+        const t = e.target as HTMLElement;
+        if (t.hasAttribute("data-statement")) t.dataset.shown = "";
+      }}
+    >
       {/* Without JS the sequence never runs: show everything. */}
       <noscript>
         <style>{`[data-intro="pending"] :is([data-pop],[data-char],#lander [data-slot]){opacity:1!important}`}</style>

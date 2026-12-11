@@ -1,5 +1,10 @@
 import { sanityFetch } from "./fetch";
-import { HOME_QUERY, WORK_QUERY, WORK_SLUGS_QUERY } from "./queries";
+import {
+  HOME_QUERY,
+  SITEMAP_QUERY,
+  WORK_QUERY,
+  WORK_SLUGS_QUERY,
+} from "./queries";
 import type { HomeData, WorkPageData } from "./types";
 
 export function getHome() {
@@ -29,6 +34,13 @@ export async function getWork(slug: string) {
     ...data.others.filter((w) => !shares(w)),
   ];
   return { ...data, others };
+}
+
+export function getSitemap() {
+  return sanityFetch<{
+    home: string | null;
+    works: { slug: string; _updatedAt: string }[];
+  }>({ query: SITEMAP_QUERY, tags: ["homePage", "work"] });
 }
 
 export function getWorkSlugs() {

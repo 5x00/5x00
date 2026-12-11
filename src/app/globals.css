@@ -13,6 +13,7 @@
   --board-ink-strong: #000000; /* lander title (R3) */
   --board-line: #d6d6d6;
   --board-surface: #e2e2e2; /* cards */
+  --board-ink-muted: #666666; /* secondary labels: 4.8:1 on the board (5.1, AA) */
 
   /* Board grid geometry */
   --board-gutter: 1rem; /* inner padding of every cell */
@@ -36,6 +37,7 @@
   --board-ink-strong: #ffffff;
   --board-line: #1e1e1e;
   --board-surface: #151515;
+  --board-ink-muted: #8f8f8f; /* 6:1 on the dark board */
 }
 
 @theme inline {
@@ -45,6 +47,7 @@
   --color-ink-strong: var(--board-ink-strong);
   --color-line: var(--board-line);
   --color-surface: var(--board-surface);
+  --color-ink-muted: var(--board-ink-muted);
 
   /* Urbanist for titles (font-display), Manrope for everything else. */
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
@@ -105,10 +108,33 @@ body {
   animation: intro-fallback 0s 4s forwards;
 }
 
+/* LCP elements (5.1): the lander statement and the work cover are
+   visible from first paint and only rise into place (transform, CSS, no
+   JS). Anything that starts invisible (opacity 0, a closed clip-path)
+   delays LCP until a later repaint, past the 2.5s budget on 4G. Once
+   played they get data-shown (IntroSequence / WorkHeader), so showing the
+   page again (Activity, on Back) doesn't replay them. */
+[data-statement]:not([data-shown]) {
+  animation: rise-in var(--motion-slow) var(--motion-ease-out) both;
+}
+[data-work-cover]:not([data-shown]) {
+  animation: rise-in var(--motion-slow) var(--motion-ease-out) both;
+}
+@keyframes rise-in {
+  from {
+    transform: translateY(var(--rise, 1.5rem));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-statement],
+  [data-work-cover] {
+    animation: none;
+  }
+}
+
 /* Work page header (4.1): hidden until WorkHeader's entrance runs; same
    4s fallback as the lander. */
-[data-work-intro="pending"]
-  :is([data-work-title], [data-work-meta], [data-work-cover]) {
+[data-work-intro="pending"] :is([data-work-title], [data-work-meta]) {
   opacity: 0;
   animation: intro-fallback 0s 4s forwards;
 }

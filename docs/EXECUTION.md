@@ -180,7 +180,7 @@ Goal: `/work/[slug]` complete. Plan §5, plus §6 transitions.
 - **Done when:** fixed back with scroll restore; grid header; gallery blocks; other works hover/scale.
 
 ### 4.2 Page transitions (optional, open decision #7)
-- [ ] Board-wipe 0.4s. Drop it if it fights scroll restoration.
+- [ ] ~~Board-wipe 0.4s.~~ **Skipped** at the 4.1 review (2026-12-11).
 
 ---
 
@@ -189,11 +189,11 @@ Goal: `/work/[slug]` complete. Plan §5, plus §6 transitions.
 Goal: fast, accessible, live on 5x00.art. Plan §6–7.
 
 ### 5.1 QA (plan phase 10)
-- [ ] LCP < 2.5s on 4G, CLS < 0.05; Matter.js not in the initial bundle
-- [ ] Keyboard + focus-visible, heading hierarchy, AA contrast, reduced-motion paths
-- [ ] Metadata, OG images, `sitemap.xml`, `robots.txt`, `Person` / `CreativeWork` JSON-LD
-- [ ] Vercel Analytics (open decision, default on)
-- [ ] Resize QA at 1280, 1440, 1920, 2560, 768, 390
+- [x] LCP < 2.5s on 4G, CLS < 0.05; Matter.js not in the initial bundle. Lighthouse mobile, applied 4G throttling: LCP 1.7s home / 1.8s work, CLS 0. (Lighthouse's *simulated* model reports 3.0s / 3.4s; see the 5.1 report.)
+- [x] Keyboard + focus-visible, heading hierarchy, AA contrast, reduced-motion paths. Lighthouse accessibility 100 on home and work.
+- [x] Metadata, OG images, `sitemap.xml`, `robots.txt`, `Person` / `CreativeWork` JSON-LD
+- [x] Vercel Analytics (open decision, default on)
+- [x] Resize QA at 1280, 1440, 1920, 2560, 768, 390 (and a live resize across them)
 - **Done when:** budgets met; all widths checked.
 
 ### 5.2 Deploy (plan phase 11)

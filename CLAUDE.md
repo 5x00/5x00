@@ -6,7 +6,7 @@
 - **Execution order:** [docs/EXECUTION.md](docs/EXECUTION.md), with 5 phases split into sub-phases. Its **Revisions** section overrides the plan where they conflict.
 - **References:** `docs/references/` (`ref-board`, `ref-carousel`, `ref-list`, `ref-about`). They're named by content, not by the brief's numbering.
 
-**Current phase:** 4.1 done, awaiting review. Next: 4.2 (page transitions, optional).
+**Current phase:** 5.1 done, awaiting review. Next: 5.2 (deploy). 4.2 was skipped.
 
 ## Rules
 
@@ -27,6 +27,13 @@
 - Footer (3.3): `@/components/site/ContactFooter` (shared with the work page; `location`/`timeZone` default to Kozhikode / Asia/Kolkata), placed **after** the `ThemeZone` so it is light. Shared bits in `@/components/ui`: `SocialLinks`, `CopyEmail`, `LiveClock` (`format`: plain / square / round), `BackToTop` (Lenis, `dur.scroll`).
 - Work page (4.1): `src/app/(site)/work/[slug]/page.tsx` (every slug prerendered via `generateStaticParams`; unknown → `notFound()`), parts in `src/components/work/` (`BackButton`, `WorkHeader`, `Media`, `WorkGallery`, `Reveal`, `WorkCredits`, `OtherWorks`). Header entrance hides via `[data-work-intro="pending"]` in `globals.css` (4s fallback). `Media` renders image / video file / Mux (`@mux/mux-player-react/lazy`); loops play only in view and don't autoplay with reduced motion. Gallery and Other Works fade up via `<Reveal>` (`[data-reveal]`, ScrollTrigger.batch).
 - Scroll on navigation: `RouteSync` in `SmoothScroll` saves each path's scroll and restores it on Back/Forward (Next doesn't restore the window scroll with `<Activity>`), stopping Lenis during the restore; pushes keep Next's scroll-to-top. `[←] Back` uses `hasInAppHistory()` from `@/lib/nav-history` (`NavHistory` in the site layout).
+- QA (5.1):
+  - Secondary text uses `text-ink-muted` (AA on both boards), never `opacity-*`.
+  - Links in lists are at least 24px tall (`inline-flex min-h-6 items-center`).
+  - LCP elements (the lander statement `<p data-statement>` and the work cover) are visible from first paint and only rise in by CSS (`rise-in` in `globals.css`, marked `data-shown` once played). Never start an LCP element at opacity 0 or fully clipped.
+  - `@/lib/gsap` restores focus after `ScrollTrigger.refresh()` (pins drop it).
+  - SEO: `@/lib/site` (`SITE_URL` from `NEXT_PUBLIC_SITE_URL`, default https://5x00.art; `jsonLd()`), `src/app/sitemap.ts` and `robots.ts`, and a title template in the root layout. Home metadata comes from Site settings → SEO.
+  - Vercel Analytics is in the site layout. It 404s locally, which is expected.
 - Kill and recreate ScrollTriggers on route change; call `ScrollTrigger.refresh()` after list/carousel images load.
 
 ## Stack

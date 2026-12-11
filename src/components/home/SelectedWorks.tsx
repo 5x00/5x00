@@ -211,7 +211,7 @@ export function SelectedWorks({ works }: { works: SelectedWork[] }) {
             id="selected-works-title"
             className="p-(--board-gutter) uppercase"
           >
-            Selected Works <span className="opacity-60">[ {count} ]</span>
+            Selected Works <span className="text-ink-muted">[ {count} ]</span>
           </h2>
           <p
             aria-hidden
@@ -253,7 +253,7 @@ export function SelectedWorks({ works }: { works: SelectedWork[] }) {
                   </div>
                   <div className="flex flex-col items-center gap-1 pt-3 text-center uppercase transition-transform duration-(--motion-base) ease-expo-out group-hover:-translate-y-1 group-focus-visible:-translate-y-1 motion-reduce:transition-none">
                     <h3 className="font-medium">{work.title}</h3>
-                    <p className="opacity-60">
+                    <p className="text-ink-muted">
                       {[mediaCount(work), work.primaryType?.title]
                         .filter(Boolean)
                         .join(" · ")}
