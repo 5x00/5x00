@@ -158,6 +158,7 @@ const WORKS = [
   {
     slug: "agoda-migratory-birds",
     title: "Agoda — Migratory Birds",
+    clientRole: "spec",
     client: "Agoda (spec ad)",
     year: 2026,
     types: ["film", "exploration"],
@@ -201,6 +202,7 @@ const WORKS = [
   {
     slug: "american-tourister-haul",
     title: "American Tourister — Haul",
+    clientRole: "spec",
     client: "American Tourister (spec ad)",
     year: 2026,
     types: ["film", "exploration"],
@@ -817,6 +819,8 @@ async function main() {
     fill(p, {
       instagramUrl: "https://www.instagram.com/5x00.art/",
       linkedinUrl: "https://www.linkedin.com/in/5x00/",
+      portfolioUrl:
+        "https://drive.google.com/file/d/1LPh_DvM9eXZepyopXk_STLGJvpgRvpCD/view?usp=drive_link",
     }),
   );
   // The 12 placeholder works go once nothing points at them.

@@ -139,6 +139,13 @@ body {
   animation: intro-fallback 0s 4s forwards;
 }
 
+/* The title's word masks (SplitText) clip to the line box, which cuts
+   descenders and side bearings; pad them out without moving the layout. */
+.work-title-word-mask {
+  padding: 0.12em 0.08em 0.25em;
+  margin: -0.12em -0.08em -0.25em;
+}
+
 @keyframes intro-fallback {
   to {
     opacity: 1;

@@ -63,9 +63,9 @@ export const work = defineType({
     }),
     defineField({
       name: "clientRole",
-      title: "Client or agency",
+      title: "Client, agency or spec",
       description:
-        "Whether the name below is the client or the agency you worked through. The work page labels it to match.",
+        "Whether the name below is the client or the agency you worked through. The work page labels it to match. Spec: an uncommissioned spec ad, so the work page shows no client.",
       type: "string",
       group: "info",
       initialValue: "client",
@@ -75,6 +75,7 @@ export const work = defineType({
         list: [
           { title: "Client", value: "client" },
           { title: "Agency", value: "agency" },
+          { title: "Spec", value: "spec" },
         ],
       },
     }),
@@ -83,6 +84,7 @@ export const work = defineType({
       title: "Client / agency name",
       type: "string",
       group: "info",
+      hidden: ({ document }) => document?.clientRole === "spec",
     }),
     defineField({
       name: "year",

@@ -44,15 +44,27 @@ export function WorkHeader({ work }: { work: Work }) {
         return;
       }
 
+      // Word masks are padded in globals.css (descenders, overhangs); the
+      // letters start past that padding, and the split is undone once they
+      // land so nothing clips the title afterwards.
       const split = title
-        ? SplitText.create(title, { type: "words,chars", mask: "words" })
+        ? SplitText.create(title, {
+            type: "words,chars",
+            mask: "words",
+            wordsClass: "work-title-word",
+          })
         : null;
-      gsap.set(split?.chars ?? [], { yPercent: 100 });
+      gsap.set(split?.chars ?? [], { yPercent: 140 });
       gsap.set(cells, { opacity: 0, y: 16 });
       el.dataset.workIntro = "running";
 
       gsap
-        .timeline({ onComplete: done })
+        .timeline({
+          onComplete: () => {
+            split?.revert();
+            done();
+          },
+        })
         .to(split?.chars ?? [], {
           yPercent: 0,
           duration: dur.base,
@@ -77,7 +89,8 @@ export function WorkHeader({ work }: { work: Work }) {
   const meta = [
     {
       label: work.clientRole === "agency" ? "Agency" : "Client",
-      value: work.client,
+      // Spec ads were not commissioned: no client.
+      value: work.clientRole === "spec" ? undefined : work.client,
     },
     { label: "Year", value: work.year?.toString() },
     { label: "Type", value: work.types?.map((t) => t.title).join(", ") },

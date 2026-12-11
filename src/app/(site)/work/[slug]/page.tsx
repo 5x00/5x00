@@ -63,7 +63,7 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
     dateCreated: work.year ? String(work.year) : undefined,
     genre: work.types?.map((t) => t.title),
     creator: { "@type": "Person", name: PERSON_NAME, url: SITE_URL },
-    ...(work.client
+    ...(work.client && work.clientRole !== "spec"
       ? { sourceOrganization: { "@type": "Organization", name: work.client } }
       : {}),
   };
