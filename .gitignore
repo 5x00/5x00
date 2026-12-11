@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# encoded media for scripts/import-works.mjs
+/.media-cache/

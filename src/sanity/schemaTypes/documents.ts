@@ -193,11 +193,11 @@ export const homePage = defineType({
       name: "heroImages",
       title: "Lander images",
       description:
-        "Exactly 6. The lander's hover trail cycles through these, then the portrait (R6). Cropped square, so set a hotspot.",
+        "At least 6. The lander's hover trail cycles through these, then the portrait (R6). Cropped square, so set a hotspot.",
       type: "array",
       group: "lander",
       of: [defineArrayMember({ type: "altImage" })],
-      validation: (rule) => rule.required().length(6),
+      validation: (rule) => rule.required().min(6),
     }),
     defineField({
       name: "boardLabels",

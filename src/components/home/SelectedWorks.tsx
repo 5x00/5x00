@@ -209,9 +209,9 @@ export function SelectedWorks({ works }: { works: SelectedWork[] }) {
         <div className="grid min-h-(--board-label-h) grid-cols-2 lg:grid-cols-[30fr_37fr_33fr]">
           <h2
             id="selected-works-title"
-            className="p-(--board-gutter) uppercase"
+            className="p-(--board-gutter) font-bold"
           >
-            Selected Works <span className="text-ink-muted">[ {count} ]</span>
+            Selected works <span className="text-ink-muted">[ {count} ]</span>
           </h2>
           <p
             aria-hidden
@@ -251,7 +251,7 @@ export function SelectedWorks({ works }: { works: SelectedWork[] }) {
                       />
                     )}
                   </div>
-                  <div className="flex flex-col items-center gap-1 pt-3 text-center uppercase transition-transform duration-(--motion-base) ease-expo-out group-hover:-translate-y-1 group-focus-visible:-translate-y-1 motion-reduce:transition-none">
+                  <div className="flex flex-col items-center gap-1 pt-3 text-center transition-transform duration-(--motion-base) ease-expo-out group-hover:-translate-y-1 group-focus-visible:-translate-y-1 motion-reduce:transition-none">
                     <h3 className="font-medium">{work.title}</h3>
                     <p className="text-ink-muted">
                       {[mediaCount(work), work.primaryType?.title]

@@ -154,14 +154,14 @@ export function AllWorks({
     >
       {/* Label row on the board's columns: heading, then the filters. */}
       <div className="grid gap-y-2 lg:grid-cols-[30fr_70fr]">
-        <h2 id="all-works-title" className="px-(--board-gutter) uppercase">
-          All Works{" "}
+        <h2 id="all-works-title" className="px-(--board-gutter) font-bold">
+          All works{" "}
           <span className="text-ink-muted tabular-nums">
             [ {pad(visible.length)} ]
           </span>
         </h2>
         <nav aria-label="Filter works by type" className="px-(--board-gutter)">
-          <ul className="flex flex-wrap gap-x-5 uppercase">
+          <ul className="flex flex-wrap gap-x-5 font-medium">
             {filters.map(({ slug, title }) => {
               const on = slug === active;
               return (
@@ -183,7 +183,7 @@ export function AllWorks({
 
       <ul
         data-works-list
-        className="mt-[6svh] px-(--board-gutter) font-display text-list-sm font-black uppercase md:text-list"
+        className="mt-[6svh] px-(--board-gutter) font-sans text-lead text-ink-strong"
       >
         {works.map((work) => (
           <li
