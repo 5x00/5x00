@@ -67,6 +67,13 @@ Where these conflict with the plan, **these win**.
 - **Image trail** (`ImageTrail`): moving the mouse over the empty right side (≥1024px; below that, the band above the statement) drops the next image (6 lander images, then the portrait, square CDN crops) under the cursor every 90px. Each pops in (`dur.fast`), holds (`trail.hold`) and fades slowly (`trail.fade`), then is removed; at most 12 at once. Touch: one per tap (not on links or letters). Reduced motion: fade only, no scale or tilt. Starts after the intro.
 - Carrom keeps working with the walls as the only colliders.
 
+### R7 — 2026-12-11: trail everywhere, sequential fade, hover nudge
+
+- **Trail area** is the whole lander except text (supersedes R6's right side / top band): no images over the tagline, location, links, Reset or the statement's line boxes (padded 10px; the space beside its last line counts as empty). Paused while a letter is being dragged.
+- **Fade one by one:** images wait for their turn, then fade oldest first, `trail.gap` (0.18s) apart, each over `trail.fade` (0.9s). Over 12 waiting, the backlog fades fast (`dur.fast`).
+- **Softer appear:** `trail.appear` 0.9s with the new `ease.soft` (power3.out), from scale 0.75 (was 0.35s expo from 0.6).
+- **Hover nudge:** resting the mouse on the first sentence for 2s grabs a letter (the one under the cursor, else the nearest), shows the aim line at `[ 25% ]` for `dur.fast`, then shoots it away from the cursor at 25% power. Once per hover; leaving re-arms it. Mouse only; off with reduced motion (carrom is off).
+
 ## Overview
 
 | #   | Execution phase   | Plan phases                   | Status      |

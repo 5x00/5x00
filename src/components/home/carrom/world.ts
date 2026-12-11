@@ -145,6 +145,20 @@ export class CarromWorld {
     return this.glyphs.find((g) => g.el === el);
   }
 
+  /** Letter whose body is closest to (x, y), in board coords. */
+  nearestGlyph(x: number, y: number): Glyph | undefined {
+    let best: Glyph | undefined;
+    let bestD = Infinity;
+    for (const g of this.glyphs) {
+      const d = Math.hypot(g.body.position.x - x, g.body.position.y - y);
+      if (d < bestD) {
+        bestD = d;
+        best = g;
+      }
+    }
+    return best;
+  }
+
   get isResetting() {
     return this.resetting;
   }

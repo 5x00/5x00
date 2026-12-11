@@ -2,10 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { INTRO_DONE_EVENT } from "@/components/home/IntroSequence";
+import { dur } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
 import { CarromWorld, PHYS } from "./world";
 
 const RESIZE_DEBOUNCE_MS = 200;
+
+/**
+ * Hover nudge (R7): resting the mouse on the first sentence for delayMs
+ * flicks one letter as if it were pulled and released at this power. Once
+ * per hover; leave the sentence to arm it again.
+ */
+const NUDGE = { delayMs: 2000, power: 0.25 } as const;
 
 /**
  * Carrom letters (plan §4.3). Rendered in an empty lander cell, where it
@@ -14,6 +22,7 @@ const RESIZE_DEBOUNCE_MS = 200;
  *
  * Slingshot: press a letter, drag back, release. The aim line points the
  * opposite way to the drag; a pull under PHYS.cancelPx is just a click.
+ * Hover the sentence for 2s and one letter gets a small flick (NUDGE).
  * Matter.js is imported only after the intro finishes. Reduced motion: off.
  */
 export function CarromLetters() {
@@ -67,12 +76,37 @@ export function CarromLetters() {
         if (aim.current) aim.current.style.opacity = "0";
       };
 
+      /** Aim line from the letter centre along the pull, with its power. */
+      const showAim = (
+        originX: number,
+        originY: number,
+        px: number,
+        py: number,
+        dist: number,
+        power: number,
+      ) => {
+        const line = aim.current;
+        if (!line) return;
+        const angle = Math.atan2(py, px);
+        line.style.opacity = "1";
+        line.style.left = `${originX}px`;
+        line.style.top = `${originY}px`;
+        line.style.width = `${dist * 1.4}px`;
+        line.style.transform = `rotate(${angle}rad)`;
+        if (readout.current) {
+          readout.current.textContent = `[ ${Math.round(power * 100)}% ]`;
+          // Keep the label upright whatever the line's angle.
+          readout.current.style.transform = `rotate(${-angle}rad)`;
+        }
+      };
+
       const onDown = (e: PointerEvent) => {
         const w = world.current;
         if (!w || w.isResetting || drag) return;
         const el = (e.target as Element | null)?.closest("[data-char]");
         const glyph = w.glyphFor(el ?? null);
         if (!el || !glyph) return;
+        cancelNudge();
         e.preventDefault();
         (el as HTMLElement).setPointerCapture(e.pointerId);
         w.grab(glyph);
@@ -107,23 +141,85 @@ export function CarromLetters() {
         const dist = Math.min(len, max);
         const power = dist / max;
 
-        const line = aim.current;
-        if (!line) return;
         if (dist < PHYS.cancelPx) {
           hideAim();
           return;
         }
-        const length = dist * 1.4;
-        line.style.opacity = "1";
-        line.style.left = `${drag.originX}px`;
-        line.style.top = `${drag.originY}px`;
-        line.style.width = `${length}px`;
-        line.style.transform = `rotate(${Math.atan2(py, px)}rad)`;
-        if (readout.current) {
-          readout.current.textContent = `[ ${Math.round(power * 100)}% ]`;
-          // Keep the label upright whatever the line's angle.
-          readout.current.style.transform = `rotate(${-Math.atan2(py, px)}rad)`;
+        showAim(drag.originX, drag.originY, px, py, dist, power);
+      };
+
+      // ---- Hover nudge (R7) ---------------------------------------------
+      let hoverTimer: ReturnType<typeof setTimeout> | undefined;
+      let releaseTimer: ReturnType<typeof setTimeout> | undefined;
+      let nudged = false;
+      let cursor = { x: 0, y: 0 };
+
+      const cancelNudge = () => {
+        clearTimeout(hoverTimer);
+        hoverTimer = undefined;
+      };
+
+      const nudge = () => {
+        hoverTimer = undefined;
+        const w = world.current;
+        if (!w || w.isResetting || drag) return;
+        nudged = true;
+        // The letter under the cursor, else the nearest one.
+        const box = lander.getBoundingClientRect();
+        const under = document
+          .elementFromPoint(cursor.x, cursor.y)
+          ?.closest("[data-char]");
+        const glyph =
+          w.glyphFor(under ?? null) ??
+          w.nearestGlyph(cursor.x - box.left, cursor.y - box.top);
+        if (!glyph) return;
+        const cx = box.left + glyph.body.position.x;
+        const cy = box.top + glyph.body.position.y;
+        // Push away from the cursor; straight under it, any direction.
+        let dx = cx - cursor.x;
+        let dy = cy - cursor.y;
+        if (Math.hypot(dx, dy) < 4) {
+          const a = Math.random() * Math.PI * 2;
+          dx = Math.cos(a);
+          dy = Math.sin(a);
         }
+        const len = Math.hypot(dx, dy);
+        const dist = w.maxPull * NUDGE.power;
+        // Emulate the slingshot: grab, show the pull, release.
+        w.grab(glyph);
+        showAim(
+          cx,
+          cy,
+          (dx / len) * dist,
+          (dy / len) * dist,
+          dist,
+          NUDGE.power,
+        );
+        releaseTimer = setTimeout(() => {
+          hideAim();
+          if (drag || world.current !== w) return;
+          w.release(glyph);
+          w.shoot(glyph, dx, dy, NUDGE.power);
+          setMoved(true);
+        }, dur.fast * 1000);
+      };
+
+      const onHover = (e: PointerEvent) => {
+        if (e.pointerType !== "mouse" || drag) return;
+        cursor = { x: e.clientX, y: e.clientY };
+        const over = !!(e.target as Element | null)?.closest?.("[data-lead]");
+        if (!over) {
+          cancelNudge();
+          nudged = false;
+          return;
+        }
+        if (!nudged && !hoverTimer)
+          hoverTimer = setTimeout(nudge, NUDGE.delayMs);
+      };
+
+      const onLeave = () => {
+        cancelNudge();
+        nudged = false;
       };
 
       const onUp = (e: PointerEvent) => {
@@ -144,7 +240,13 @@ export function CarromLetters() {
       lander.addEventListener("pointermove", onMove);
       lander.addEventListener("pointerup", onUp);
       lander.addEventListener("pointercancel", onUp);
+      lander.addEventListener("pointermove", onHover, { passive: true });
+      lander.addEventListener("pointerleave", onLeave);
       teardown.push(() => {
+        lander.removeEventListener("pointermove", onHover);
+        lander.removeEventListener("pointerleave", onLeave);
+        cancelNudge();
+        clearTimeout(releaseTimer);
         lander.removeEventListener("pointerdown", onDown);
         lander.removeEventListener("pointermove", onMove);
         lander.removeEventListener("pointerup", onUp);

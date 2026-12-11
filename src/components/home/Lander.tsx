@@ -17,8 +17,9 @@ type Home = NonNullable<HomeData["home"]>;
  *                 with [↺] Reset under it
  *   bottom-left   two untitled lists: Instagram / LinkedIn, and
  *                 Portfolio / Showreel / email
- *   right (empty) <ImageTrail>: hovering spawns images that fade out
- *   <lg           one column; the trail area is the band above the statement
+ *   anywhere else <ImageTrail>: hovering the empty board (not text)
+ *                 spawns images that fade out one by one (R7)
+ *   <lg           one column
  *
  * Stacking: trail images < statement letters < text and links. Every block
  * but the letters is a `data-slot`, which IntroSequence fades in after them.
@@ -41,16 +42,19 @@ export function Lander({
       <ImageTrail images={trailImages} />
 
       {/* Top row: tagline left, location + live time right. */}
-      <div className="flex flex-col gap-1 font-bold lg:contents">
+      <div className="flex flex-col items-start gap-1 font-bold lg:contents">
         {home.tagline && (
-          <p data-slot className="z-30 lg:col-start-1 lg:row-start-1">
+          <p
+            data-slot
+            className="z-30 lg:col-start-1 lg:row-start-1 lg:justify-self-start"
+          >
             [{home.tagline}]
           </p>
         )}
         {home.location && (
           <p
             data-slot
-            className="z-30 lg:col-start-2 lg:row-start-1 lg:text-right"
+            className="z-30 lg:col-start-2 lg:row-start-1 lg:justify-self-end lg:text-right"
           >
             {home.location}{" "}
             <LiveClock timeZone={home.timeZone} format="round" />
@@ -68,7 +72,7 @@ export function Lander({
           text={home.aboutText}
           className="font-sans text-lead text-ink-strong"
         />
-        <div data-slot className="z-30 min-h-[1.25em]">
+        <div data-slot className="z-30 min-h-[1.25em] self-start">
           <CarromLetters />
         </div>
       </div>
@@ -77,7 +81,7 @@ export function Lander({
       <nav
         data-slot
         aria-label="Links"
-        className="z-30 flex gap-x-12 self-end font-medium lg:col-start-1 lg:row-start-3"
+        className="z-30 flex gap-x-12 self-end justify-self-start font-medium lg:col-start-1 lg:row-start-3"
       >
         <SocialList settings={settings} />
         <WorkList settings={settings} />

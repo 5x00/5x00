@@ -23,10 +23,15 @@ export function Statement({
 }) {
   const { lead, rest } = splitLead(text.trim());
   return (
-    <p className={className}>
+    <p data-statement className={className}>
       <span className="sr-only">{text}</span>
-      <span aria-hidden>
-        {lead && <Glyphs text={lead} />}
+      {/* data-text: its line boxes are the statement's text area (R7). */}
+      <span aria-hidden data-text>
+        {lead && (
+          <span data-lead>
+            <Glyphs text={lead} />
+          </span>
+        )}
         {lead && rest && " "}
         {rest && (
           <span data-slot className="whitespace-pre-line">

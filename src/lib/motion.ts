@@ -7,6 +7,8 @@ export const ease = {
   inOut: "expo.inOut",
   /** Image pops: scale with a slight overshoot. */
   pop: "back.out(1.6)",
+  /** Gentle settle, for slower reveals (image trail). */
+  soft: "power3.out",
   linear: "none",
 } as const;
 
@@ -30,10 +32,16 @@ export const stagger = {
   rows: 0.04,
 } as const;
 
-/** Lander image trail (R6): each image pops in, holds, then fades slowly. */
+/**
+ * Lander image trail (R6, R7): each image eases in, holds, then the images
+ * fade out one by one, oldest first.
+ */
 export const trail = {
-  hold: 0.35,
-  fade: 1.6,
+  appear: 0.9,
+  hold: 0.6,
+  fade: 0.9,
+  /** Time between two images starting to fade. */
+  gap: 0.18,
 } as const;
 
 /** Intro loader timing (plan §4.2), in seconds. */

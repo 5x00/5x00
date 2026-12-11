@@ -7,11 +7,11 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { dur, ease, trail } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
 
-/** Trail tuning (R6). */
+/** Trail tuning (R6, R7). */
 const TRAIL = {
   /** Cursor travel (px) between two spawned images. */
   spacing: 90,
-  /** Most images on screen at once; the oldest goes first past this. */
+  /** Images waiting to fade; past this the oldest go at once (quickly). */
   max: 12,
   /** Image size: share of the viewport's shorter side, clamped in px. */
   size: 0.2,
@@ -20,43 +20,77 @@ const TRAIL = {
   /** Random tilt either way, in degrees. */
   tilt: 6,
   /** Starting scale of the pop-in. */
-  from: 0.6,
+  from: 0.75,
 } as const;
 
 /**
- * Hover trail on the lander's empty right side (R6; on phones the band above
- * the statement). Moving the mouse over the area drops the next image under
- * the cursor every TRAIL.spacing px; each pops in, holds and slowly fades
- * out, then is removed. Touch: one image per tap. Reduced motion: images
- * only fade (no scale, no tilt). Starts after the intro.
- *
- * Two layers: the hit area (where spawning is allowed) and a full-lander
- * paint layer (so images near the area's edge are not clipped). Both sit
- * under the text; the area is tested by rect on the lander's pointer
- * events, so text over it (the location) doesn't break the trail.
+ * Text on the lander, where no images spawn (R7): short texts and controls
+ * by element, the statement by its line boxes (so the space beside its last
+ * line still counts as empty), padded by LINE_PAD px.
+ */
+const TEXT = "p:not([data-statement]), h1, a, button, li, [data-char]";
+const LINE_PAD = 10;
+
+type Item = { img: HTMLImageElement; readyAt: number };
+
+/**
+ * Hover trail over the lander's empty space (R6; R7: the whole lander
+ * except text). Moving the mouse drops the next image under the cursor every
+ * TRAIL.spacing px; each eases in (trail.appear), holds, then the images fade
+ * out one by one, oldest first, trail.gap apart. Touch: one image per tap.
+ * Reduced motion: opacity only (no scale, no tilt). Starts after the intro.
  */
 export function ImageTrail({ images }: { images: string[] }) {
   const paint = useRef<HTMLDivElement>(null);
-  const area = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       const layer = paint.current;
-      const zone = area.current;
       const lander = document.getElementById("lander");
-      if (!layer || !zone || !lander || images.length === 0) return;
+      if (!layer || !lander || images.length === 0) return;
 
       const reduced = prefersReducedMotion();
-      const live: HTMLImageElement[] = [];
+      const now = () => performance.now() / 1000;
+      const queue: Item[] = []; // shown, waiting for their turn to fade
+      const all = new Set<HTMLImageElement>();
       let next = 0;
       let last: { x: number; y: number } | null = null;
+      let lastFadeAt = -Infinity;
+      let timer: gsap.core.Tween | undefined;
       let teardown: (() => void) | undefined;
 
       const remove = (img: HTMLImageElement) => {
         gsap.killTweensOf(img);
         img.remove();
-        const i = live.indexOf(img);
-        if (i >= 0) live.splice(i, 1);
+        all.delete(img);
+      };
+
+      const fade = (img: HTMLImageElement, duration: number) =>
+        gsap.to(img, {
+          opacity: 0,
+          duration,
+          ease: ease.linear,
+          overwrite: true,
+          onComplete: () => remove(img),
+        });
+
+      // Fade the queue head when it has held long enough and the previous
+      // fade started trail.gap ago; over the cap, clear the backlog quickly.
+      const pump = () => {
+        timer?.kill();
+        timer = undefined;
+        while (queue.length > TRAIL.max) fade(queue.shift()!.img, dur.fast);
+        const head = queue[0];
+        if (!head) return;
+        const wait = Math.max(head.readyAt, lastFadeAt + trail.gap) - now();
+        if (wait > 0) {
+          timer = gsap.delayedCall(wait, pump);
+          return;
+        }
+        queue.shift();
+        lastFadeAt = now();
+        fade(head.img, trail.fade);
+        pump();
       };
 
       const spawn = (clientX: number, clientY: number) => {
@@ -85,38 +119,41 @@ export function ImageTrail({ images }: { images: string[] }) {
           userSelect: "none",
         });
         layer.appendChild(img);
-        live.push(img);
-        if (live.length > TRAIL.max) remove(live[0]);
+        all.add(img);
 
         const rotation = reduced
           ? 0
           : gsap.utils.random(-TRAIL.tilt, TRAIL.tilt);
-        gsap
-          .timeline({ onComplete: () => remove(img) })
-          .fromTo(
-            img,
-            { opacity: 0, scale: reduced ? 1 : TRAIL.from, rotation },
-            { opacity: 1, scale: 1, duration: dur.fast, ease: ease.out },
-          )
-          .to(img, {
-            opacity: 0,
-            duration: trail.fade,
-            ease: ease.linear,
-            delay: trail.hold,
-          });
+        gsap.fromTo(
+          img,
+          { opacity: 0, scale: reduced ? 1 : TRAIL.from, rotation },
+          { opacity: 1, scale: 1, duration: trail.appear, ease: ease.soft },
+        );
+        queue.push({ img, readyAt: now() + trail.appear + trail.hold });
+        pump();
       };
 
-      const inZone = (x: number, y: number) => {
-        const r = zone.getBoundingClientRect();
-        return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      const lines = lander.querySelector("[data-statement] [data-text]");
+      const onText = (e: PointerEvent) => {
+        if (e.target !== lander && (e.target as Element).closest?.(TEXT))
+          return true;
+        if (!lines) return false;
+        for (const r of lines.getClientRects()) {
+          if (
+            e.clientX >= r.left - LINE_PAD &&
+            e.clientX <= r.right + LINE_PAD &&
+            e.clientY >= r.top - LINE_PAD &&
+            e.clientY <= r.bottom + LINE_PAD
+          )
+            return true;
+        }
+        return false;
       };
 
       const onMove = (e: PointerEvent) => {
         if (e.pointerType === "touch") return;
-        if (!inZone(e.clientX, e.clientY)) {
-          last = null;
-          return;
-        }
+        if ("carromDrag" in document.documentElement.dataset) return;
+        if (onText(e)) return;
         if (
           last &&
           Math.hypot(e.clientX - last.x, e.clientY - last.y) < TRAIL.spacing
@@ -127,9 +164,7 @@ export function ImageTrail({ images }: { images: string[] }) {
       };
 
       const onDown = (e: PointerEvent) => {
-        if (e.pointerType !== "touch" || !inZone(e.clientX, e.clientY)) return;
-        // Taps on links or letters keep their own meaning.
-        if ((e.target as Element).closest("a, button, [data-char]")) return;
+        if (e.pointerType !== "touch" || onText(e)) return;
         spawn(e.clientX, e.clientY);
       };
 
@@ -149,7 +184,9 @@ export function ImageTrail({ images }: { images: string[] }) {
           lander.removeEventListener("pointermove", onMove);
           lander.removeEventListener("pointerdown", onDown);
           lander.removeEventListener("pointerleave", onLeave);
-          [...live].forEach(remove);
+          timer?.kill();
+          queue.length = 0;
+          [...all].forEach(remove);
         };
       };
 
@@ -166,19 +203,11 @@ export function ImageTrail({ images }: { images: string[] }) {
   );
 
   return (
-    <>
-      <div
-        ref={paint}
-        aria-hidden
-        data-trail
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-      />
-      <div
-        ref={area}
-        aria-hidden
-        data-trail-area
-        className="pointer-events-none absolute max-lg:inset-x-0 max-lg:top-0 max-lg:h-[30svh] lg:inset-y-0 lg:right-0 lg:w-[44vw]"
-      />
-    </>
+    <div
+      ref={paint}
+      aria-hidden
+      data-trail
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    />
   );
 }
