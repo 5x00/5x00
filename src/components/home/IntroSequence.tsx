@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useLenis } from "lenis/react";
 import type Lenis from "lenis";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { dur, ease, intro, stagger } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
 
@@ -49,9 +49,13 @@ export function IntroSequence({ children }: { children: ReactNode }) {
       if (!el || !contextSafe || el.dataset.intro === "done") return;
 
       const setLock = (on: boolean) => {
+        const wasLocked = locked.current;
         locked.current = on;
         if (on) lenisRef.current?.stop();
         else lenisRef.current?.start();
+        // The lock hides the scrollbar, so pins measured during the intro
+        // are a scrollbar too wide. Re-measure once it's back.
+        if (wasLocked && !on) ScrollTrigger.refresh();
       };
 
       // Only images that are actually displayed at this breakpoint.

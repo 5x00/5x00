@@ -6,7 +6,7 @@
 - **Execution order:** [docs/EXECUTION.md](docs/EXECUTION.md), with 5 phases split into sub-phases. Its **Revisions** section overrides the plan where they conflict.
 - **References:** `docs/references/` (`ref-board`, `ref-carousel`, `ref-list`, `ref-about`). They're named by content, not by the brief's numbering.
 
-**Current phase:** 2.3 done, awaiting review. Next: 3.1 (Selected Works).
+**Current phase:** 3.1 done, awaiting review. Next: 3.2 (All Works list).
 
 ## Rules
 
@@ -21,6 +21,7 @@
 - Home: `src/components/home/` (`Lander`, `Headline`, `About`, `BoardImages`). Headline glyphs are `[data-char]` spans; images are `[data-board-image="n"]` in pop-in order; both sections are transparent over the shared image layer. Image positions are a per-breakpoint table in `BoardImages.tsx` (base / md / lg).
 - Intro: `IntroSequence` wraps lander + About (`data-intro` pending → running → done) and fires `INTRO_DONE_EVENT` on window when finished; start anything that needs final glyph positions after it. Lander images carry `data-pop`.
 - Carrom (2.3): `src/components/home/carrom/` — `world.ts` (`CarromWorld`, all tuning in `PHYS`) gets Matter.js injected (dynamic import in `CarromLetters`, slot B4 of the lander, which also renders Reset). Letters move via inline `transform` only; `#lander[data-carrom="on"]` while live. Anything else that transforms `[data-char]` must not run while it is on.
+- Selected Works (3.1): `SelectedWorks.tsx` pins (≥768px, motion) or falls back to a native snap row; arrows + readout share one position model. `ThemeZone` sets `body[data-theme="dark"]` while it spans the viewport middle. Put the 3.2 list inside the same `ThemeZone` in `page.tsx`.
 - Kill and recreate ScrollTriggers on route change; call `ScrollTrigger.refresh()` after list/carousel images load.
 
 ## Stack

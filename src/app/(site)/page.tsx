@@ -2,6 +2,8 @@ import { About } from "@/components/home/About";
 import { BoardImages } from "@/components/home/BoardImages";
 import { IntroSequence } from "@/components/home/IntroSequence";
 import { Lander } from "@/components/home/Lander";
+import { SelectedWorks } from "@/components/home/SelectedWorks";
+import { ThemeZone } from "@/components/home/ThemeZone";
 import { getHome } from "@/sanity/lib/content";
 
 export default async function Home() {
@@ -29,7 +31,12 @@ export default async function Home() {
         <Lander home={home} settings={settings} />
         <About home={home} settings={settings} />
       </IntroSequence>
-      {/* Phase 3: Selected Works, All Works, footer. */}
+      {/* Dark from Selected Works through the All Works list (3.2), back to
+          light for the footer (3.3). */}
+      <ThemeZone>
+        <SelectedWorks works={home.selectedWorks ?? []} />
+      </ThemeZone>
+      {/* Phase 3: All Works, footer. */}
     </main>
   );
 }

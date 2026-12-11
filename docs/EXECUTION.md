@@ -35,7 +35,7 @@ Where these conflict with the plan, **these win**.
 | --- | ----------------- | ----------------------------- | ----------- |
 | 1   | Foundation        | 0, 1, 2                       | Done        |
 | 2   | Lander + About    | 3, 4, 5 + R1 About            | Done        |
-| 3   | Home sections     | 6, 7, 8 + theme flow          | Not started |
+| 3   | Home sections     | 6, 7, 8 + theme flow          | In progress |
 | 4   | Work page         | 9 + optional page transitions | Not started |
 | 5   | Ship              | 10, 11                        | Not started |
 
@@ -103,10 +103,10 @@ Goal: the first two screens, complete. Plan §4.1–4.3 + R1.
 Goal: the rest of the home page, scroll and theme flow included. Plan §4.4–4.6, §2.3.
 
 ### 3.1 Selected Works (plan phase 6, §4.4)
-- [ ] 9 portrait cards with uppercase title + "N IMAGES" caption
-- [ ] Desktop: pinned horizontal scroll, arrows that move page scroll, `03 / 09` progress, hover scale
-- [ ] Under 768px / reduced motion: native scroll-snap row
-- [ ] Theme flow: light → dark as this section enters (open decision #2)
+- [x] 9 portrait cards with uppercase title + "N IMAGES" caption
+- [x] Desktop: pinned horizontal scroll, arrows that move page scroll, `03 / 09` progress, hover scale
+- [x] Under 768px / reduced motion: native scroll-snap row
+- [x] Theme flow: light → dark as this section enters (open decision #2)
 - **Done when:** pin + arrows + progress work; native row on touch; clean handoff to the list.
 
 ### 3.2 All Works list (plan phase 7, §4.5)
