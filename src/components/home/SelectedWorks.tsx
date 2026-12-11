@@ -208,7 +208,7 @@ export function SelectedWorks({ works }: { works: SelectedWork[] }) {
             id="selected-works-title"
             className="p-(--board-gutter) uppercase"
           >
-            Selected Works <span className="opacity-60">( {count} )</span>
+            Selected Works <span className="opacity-60">[ {count} ]</span>
           </h2>
           <p
             aria-hidden

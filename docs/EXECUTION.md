@@ -35,6 +35,13 @@ Where these conflict with the plan, **these win**.
 - **Thumbnails** have rounded corners.
 - **Hover / focus:** the name scales up slightly (1.03) and the thumbnail scales slightly (1.06); other rows dim to 50%. This **replaces** the plan's widen-to-flush-right (§4.5), so there is no width measuring.
 
+### R3 — 2026-12-11: type and About layout (pre-Phase 4 review)
+
+- **Lander title** is black (`text-ink-strong`: #000 on light, #fff on dark). Other text keeps `ink`.
+- **Secondary text and links** (`text-label`) are slightly larger (12–15px, was 11–13px) and medium weight (500). About card text follows.
+- **Square brackets everywhere**, replacing the plan's round ones: `[ 09 ]`, `[ 04 / 09 ]`-style counts, `[ 64% ]`, `[↺] Reset`, `[ Copied ]`, `[ 21:14 IST ]`, `21:14 [IST]`.
+- **About** (lg): label + statement on the left, profile and contact cards stacked on the right, with space between. Below lg it stacks (text, then cards).
+
 ## Overview
 
 | #   | Execution phase   | Plan phases                   | Status      |

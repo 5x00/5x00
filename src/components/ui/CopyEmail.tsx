@@ -38,7 +38,7 @@ export function CopyEmail({
     <a href={`mailto:${email}`} onClick={copy} className={className}>
       {children ?? email}
       <span aria-live="polite" className="ml-2 opacity-60">
-        {copied ? "( Copied )" : ""}
+        {copied ? "[ Copied ]" : ""}
       </span>
     </a>
   );

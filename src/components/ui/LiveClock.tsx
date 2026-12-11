@@ -29,7 +29,7 @@ function subscribe(onChange: () => void) {
 const currentMinute = () => Math.floor(Date.now() / 60_000);
 
 /**
- * Live local time, e.g. "21:14 (IST)". Renders a placeholder on the server
+ * Live local time, e.g. "21:14 [IST]". Renders a placeholder on the server
  * and before hydration, so there's no mismatch.
  */
 export function LiveClock({
@@ -38,7 +38,7 @@ export function LiveClock({
   className = "",
 }: {
   timeZone?: string;
-  /** Board-label style: "( 21:14 IST )" instead of "21:14 (IST)". */
+  /** Board-label style: "[ 21:14 IST ]" instead of "21:14 [IST]". */
   bracketed?: boolean;
   className?: string;
 }) {
@@ -46,7 +46,7 @@ export function LiveClock({
 
   if (minute === null) {
     return (
-      <span className={className}>{bracketed ? "( --:-- )" : "--:--"}</span>
+      <span className={className}>{bracketed ? "[ --:-- ]" : "--:--"}</span>
     );
   }
 
@@ -63,8 +63,8 @@ export function LiveClock({
   return (
     <time className={className} suppressHydrationWarning>
       {bracketed
-        ? `( ${get("hour")}:${get("minute")} ${get("timeZoneName")} )`
-        : `${get("hour")}:${get("minute")} (${get("timeZoneName")})`}
+        ? `[ ${get("hour")}:${get("minute")} ${get("timeZoneName")} ]`
+        : `${get("hour")}:${get("minute")} [${get("timeZoneName")}]`}
     </time>
   );
 }

@@ -9,6 +9,8 @@
   /* Colour: light board (default) */
   --board-bg: #ebebeb;
   --board-ink: #3a3a3a;
+  --board-ink-strong: #000000; /* lander title (R3) */
+  --board-ink-strong: #000000; /* lander title (R3) */
   --board-line: #d6d6d6;
   --board-surface: #e2e2e2; /* cards */
 
@@ -30,6 +32,8 @@
 [data-theme="dark"] {
   --board-bg: #0a0a0a;
   --board-ink: #f2f2f2;
+  --board-ink-strong: #ffffff;
+  --board-ink-strong: #ffffff;
   --board-line: #1e1e1e;
   --board-surface: #151515;
 }
@@ -37,6 +41,8 @@
 @theme inline {
   --color-board: var(--board-bg);
   --color-ink: var(--board-ink);
+  --color-ink-strong: var(--board-ink-strong);
+  --color-ink-strong: var(--board-ink-strong);
   --color-line: var(--board-line);
   --color-surface: var(--board-surface);
 
@@ -45,8 +51,9 @@
   --font-display: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
 
   /* Type scale (plan §2.2) */
-  --text-label: clamp(0.6875rem, 0.55rem + 0.25vw, 0.8125rem); /* 11–13px */
-  --text-label--line-height: 1.2;
+  --text-label: clamp(0.75rem, 0.65rem + 0.25vw, 0.9375rem); /* 12–15px (R3) */
+  --text-label--line-height: 1.25;
+  --text-label--font-weight: 500;
 
   --text-hero: 9vw;
   --text-hero--line-height: 0.9;

@@ -9,7 +9,7 @@ const RESIZE_DEBOUNCE_MS = 200;
 
 /**
  * Carrom letters (plan §4.3). Rendered in an empty lander cell, where it
- * shows the "(↺) Reset" label once a letter has moved; the physics itself
+ * shows the "[↺] Reset" label once a letter has moved; the physics itself
  * runs on the headline's [data-char] spans inside #lander.
  *
  * Slingshot: press a letter, drag back, release. The aim line points the
@@ -120,7 +120,7 @@ export function CarromLetters() {
         line.style.width = `${length}px`;
         line.style.transform = `rotate(${Math.atan2(py, px)}rad)`;
         if (readout.current) {
-          readout.current.textContent = `( ${Math.round(power * 100)}% )`;
+          readout.current.textContent = `[ ${Math.round(power * 100)}% ]`;
           // Keep the label upright whatever the line's angle.
           readout.current.style.transform = `rotate(${-Math.atan2(py, px)}rad)`;
         }
@@ -209,7 +209,7 @@ export function CarromLetters() {
           onClick={reset}
           className="cursor-pointer underline-offset-4 hover:underline focus-visible:underline"
         >
-          (↺) Reset
+          [↺] Reset
         </button>
       )}
       {/* Aim line: fixed to the viewport while dragging (the page can't

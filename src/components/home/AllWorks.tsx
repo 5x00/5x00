@@ -134,7 +134,7 @@ export function AllWorks({
         <h2 id="all-works-title" className="px-(--board-gutter) uppercase">
           All Works{" "}
           <span className="tabular-nums opacity-60">
-            ( {pad(visible.length)} )
+            [ {pad(visible.length)} ]
           </span>
         </h2>
         <nav aria-label="Filter works by type" className="px-(--board-gutter)">

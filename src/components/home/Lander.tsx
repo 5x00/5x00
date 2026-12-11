@@ -45,7 +45,7 @@ export function Lander({
           className:
             "z-30 flex items-end max-lg:col-span-full max-lg:row-start-4 lg:pb-[6svh]",
         },
-        // Carrom (2.3): "(↺) Reset" appears here once a letter has moved.
+        // Carrom (2.3): "[↺] Reset" appears here once a letter has moved.
         B4: {
           content: <CarromLetters />,
           className:
@@ -62,7 +62,7 @@ export function Lander({
         line1={home.heroLine1}
         line2={home.heroLine2}
         className={[
-          "z-10 col-span-12 self-center px-(--board-gutter) font-display text-ink",
+          "z-10 col-span-12 self-center px-(--board-gutter) font-display text-ink-strong",
           "row-start-3 row-end-5 text-hero-sm",
           "md:col-start-2 md:col-end-12 md:text-hero",
           "lg:col-start-2 lg:col-end-11",
