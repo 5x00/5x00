@@ -6,7 +6,7 @@
 - **Execution order:** [docs/EXECUTION.md](docs/EXECUTION.md), with 5 phases split into sub-phases. Its **Revisions** section overrides the plan where they conflict.
 - **References:** `docs/references/` (`ref-board`, `ref-carousel`, `ref-list`, `ref-about`). They're named by content, not by the brief's numbering.
 
-**Current phase:** 5.1 done, awaiting review. Next: 5.2 (deploy). 4.2 was skipped.
+**Current phase:** Build done (1.1–5.1 merged). 4.2 and 5.2 were dropped (no transitions; deploy is out of scope). Now: populating real works in Sanity.
 
 ## Rules
 

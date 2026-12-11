@@ -196,7 +196,7 @@ Goal: fast, accessible, live on 5x00.art. Plan §6–7.
 - [x] Resize QA at 1280, 1440, 1920, 2560, 768, 390 (and a live resize across them)
 - **Done when:** budgets met; all widths checked.
 
-### 5.2 Deploy (plan phase 11)
+### 5.2 Deploy (plan phase 11): **not needed** (dropped 2026-12-11)
 - [ ] Vercel project + env vars (see `.env.example`)
 - [ ] `5x00.art` apex canonical, `www` redirect
 - [ ] Sanity CORS origins; publish webhook → revalidate-by-tag route
