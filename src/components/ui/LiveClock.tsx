@@ -28,26 +28,30 @@ function subscribe(onChange: () => void) {
 
 const currentMinute = () => Math.floor(Date.now() / 60_000);
 
+/** How the time is wrapped. */
+const FORMATS = {
+  plain: (t: string, z: string) => `${t} [${z}]`, // 21:14 [IST]
+  square: (t: string, z: string) => `[ ${t} ${z} ]`, // [ 21:14 IST ] (footer)
+  round: (t: string, z: string) => `(${t} ${z})`, // (21:14 IST) (lander, R6)
+} as const;
+
 /**
- * Live local time, e.g. "21:14 [IST]". Renders a placeholder on the server
- * and before hydration, so there's no mismatch.
+ * Live local time in one of FORMATS. Renders a placeholder on the server and
+ * before hydration, so there is no mismatch.
  */
 export function LiveClock({
   timeZone = "Asia/Kolkata",
-  bracketed = false,
+  format = "plain",
   className = "",
 }: {
   timeZone?: string;
-  /** Board-label style: "[ 21:14 IST ]" instead of "21:14 [IST]". */
-  bracketed?: boolean;
+  format?: keyof typeof FORMATS;
   className?: string;
 }) {
   const minute = useSyncExternalStore(subscribe, currentMinute, () => null);
 
   if (minute === null) {
-    return (
-      <span className={className}>{bracketed ? "[ --:-- ]" : "--:--"}</span>
-    );
+    return <span className={className}>{FORMATS[format]("--:--", "--")}</span>;
   }
 
   // en-IN gives "IST" for Asia/Kolkata; other zones fall back to GMT±n.
@@ -58,13 +62,11 @@ export function LiveClock({
     hour12: false,
     timeZoneName: "short",
   }).formatToParts(new Date(minute * 60_000));
-  const get = (type: string) => parts.find((p) => p.type === type)?.value;
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
 
   return (
     <time className={className} suppressHydrationWarning>
-      {bracketed
-        ? `[ ${get("hour")}:${get("minute")} ${get("timeZoneName")} ]`
-        : `${get("hour")}:${get("minute")} [${get("timeZoneName")}]`}
+      {FORMATS[format](`${get("hour")}:${get("minute")}`, get("timeZoneName"))}
     </time>
   );
 }

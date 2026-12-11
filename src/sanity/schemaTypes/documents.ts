@@ -193,7 +193,7 @@ export const homePage = defineType({
       name: "heroImages",
       title: "Lander images",
       description:
-        "Exactly 6, in pop-in order. Their positions are fixed in code.",
+        "Exactly 6. The lander's hover trail cycles through these, then the portrait (R6). Cropped square, so set a hotspot.",
       type: "array",
       group: "lander",
       of: [defineArrayMember({ type: "altImage" })],
@@ -229,6 +229,7 @@ export const homePage = defineType({
     defineField({
       name: "portrait",
       type: "altImage",
+      description: "Last image of the lander's hover trail (R6).",
       group: "about",
       validation: (rule) => rule.required(),
     }),
@@ -245,7 +246,8 @@ export const homePage = defineType({
     defineField({
       name: "profileFacts",
       title: "Profile card",
-      description: "Position, experience, current company, etc.",
+      description:
+        "Position, experience, current company, etc. Not shown since R6 (the lander cards were removed).",
       type: "array",
       group: "about",
       of: [defineArrayMember({ type: "labelValue" })],
@@ -255,8 +257,9 @@ export const homePage = defineType({
       name: "location",
       type: "string",
       group: "about",
-      description: "Shown on the contact card with the live local time.",
-      initialValue: "Kozhikode, Kerala, IN",
+      description:
+        "Shown top-right on the lander and in the footer, with the live local time.",
+      initialValue: "Kozhikode, India",
     }),
     defineField({
       name: "timeZone",

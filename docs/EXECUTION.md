@@ -59,6 +59,14 @@ Where these conflict with the plan, **these win**.
 - **Image repel:** on pointer devices with motion, the lander images move away from the cursor and grow as it nears (`ImageRepel`, tuning in `REPEL`), after the intro; off-screen it idles. The carrom colliders stay at the images' rest positions.
 - **Selected Works** label row sits lower (7svh from the top while pinned).
 
+### R6 — 2026-12-11: no cards, image trail
+
+- **Cards removed** from the lander (profile card and contact card); `ProfileCards`, `BoardImages` and `ImageRepel` are deleted. The lander has **no fixed images** (supersedes R4's images-behind and R5's repel).
+- **Top-right:** location, styled like the tagline (bold): `Kozhikode, India (19:02 IST)`, live time in **round brackets** by request (an exception to R3). Location is now `Kozhikode, India` in Sanity, the seed and the footer default.
+- **Bottom-left:** two untitled vertical lists, medium weight: Instagram / LinkedIn, then Portfolio / Showreel / email (copies on click). The footer keeps its single list.
+- **Image trail** (`ImageTrail`): moving the mouse over the empty right side (≥1024px; below that, the band above the statement) drops the next image (6 lander images, then the portrait, square CDN crops) under the cursor every 90px. Each pops in (`dur.fast`), holds (`trail.hold`) and fades slowly (`trail.fade`), then is removed; at most 12 at once. Touch: one per tap (not on links or letters). Reduced motion: fade only, no scale or tilt. Starts after the intro.
+- Carrom keeps working with the walls as the only colliders.
+
 ## Overview
 
 | #   | Execution phase   | Plan phases                   | Status      |

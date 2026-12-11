@@ -1,51 +1,65 @@
+import { LiveClock } from "@/components/ui/LiveClock";
+import { SocialList, WorkList } from "@/components/ui/SocialLinks";
 import type { HomeData } from "@/sanity/lib/types";
 import { CarromLetters } from "./carrom/CarromLetters";
-import { ContactCard, ProfileCard } from "./ProfileCards";
+import { ImageTrail } from "./ImageTrail";
 import { Statement } from "./Statement";
 
 type Home = NonNullable<HomeData["home"]>;
 
 /**
- * Lander (R4: the lander and About are one screen). On the board's columns:
+ * Lander (R4: the lander and About are one screen; R6: no cards, no fixed
+ * images).
  *
- *   lg   left (A–B): the statement, slightly larger; its first sentence is
- *        the carrom letters, with [↺] Reset under it.
- *        right (C): the profile and contact cards at the bottom (the
- *        contact card holds the links: Instagram, LinkedIn, Showreel,
- *        Portfolio).
- *   top-left corner: the [tagline], bold (R5).
- *   <lg  one column: tagline, statement, cards.
+ *   top-left      [tagline], bold
+ *   top-right     location (time IST), bold; round brackets by request (R6)
+ *   left          the statement; its first sentence is the carrom letters,
+ *                 with [↺] Reset under it
+ *   bottom-left   two untitled lists: Instagram / LinkedIn, and
+ *                 Portfolio / Showreel / email
+ *   right (empty) <ImageTrail>: hovering spawns images that fade out
+ *   <lg           one column; the trail area is the band above the statement
  *
- * The rounded images are in <BoardImages>, behind this (transparent) section.
- * Stacking: images < statement letters < socials, tagline and cards, so the
- * links stay clickable when letters are flicked under them. Every block but
- * the letters is a `data-slot`, which IntroSequence fades in after them.
+ * Stacking: trail images < statement letters < text and links. Every block
+ * but the letters is a `data-slot`, which IntroSequence fades in after them.
  */
 export function Lander({
   home,
   settings,
+  trailImages,
 }: {
   home: Home;
   settings: HomeData["settings"];
+  trailImages: string[];
 }) {
   return (
     <section
       id="lander"
       aria-label="Introduction"
-      className="relative isolate grid min-h-svh grid-cols-1 gap-y-10 p-(--board-gutter) text-label text-ink lg:grid-cols-[30fr_37fr_33fr] lg:grid-rows-[auto_1fr_auto] lg:gap-y-0"
+      className="relative isolate grid min-h-svh grid-cols-1 content-between gap-y-10 p-(--board-gutter) text-label text-ink lg:grid-cols-[1fr_auto] lg:grid-rows-[auto_1fr_auto] lg:content-normal lg:gap-y-0"
     >
-      {/* Top-left corner: the tagline. */}
-      {home.tagline && (
-        <p
-          data-slot
-          className="z-30 font-bold lg:col-span-2 lg:col-start-1 lg:row-start-1"
-        >
-          [{home.tagline}]
-        </p>
-      )}
+      <ImageTrail images={trailImages} />
+
+      {/* Top row: tagline left, location + live time right. */}
+      <div className="flex flex-col gap-1 font-bold lg:contents">
+        {home.tagline && (
+          <p data-slot className="z-30 lg:col-start-1 lg:row-start-1">
+            [{home.tagline}]
+          </p>
+        )}
+        {home.location && (
+          <p
+            data-slot
+            className="z-30 lg:col-start-2 lg:row-start-1 lg:text-right"
+          >
+            {home.location}{" "}
+            <LiveClock timeZone={home.timeZone} format="round" />
+          </p>
+        )}
+      </div>
 
       {/* Left: the statement (first sentence = carrom letters). */}
-      <div className="z-10 flex flex-col gap-6 self-center max-lg:mt-[30svh] lg:col-span-2 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:max-w-[52vw] lg:pr-[4vw]">
+      <div className="z-10 flex flex-col gap-6 self-center max-lg:mt-[18svh] lg:col-span-2 lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:max-w-[52vw] lg:pr-[4vw]">
         {/* The page heading; the visible statement follows. */}
         <h1 className="sr-only">
           {[home.heroLine1, home.heroLine2].filter(Boolean).join(" ")}
@@ -59,18 +73,15 @@ export function Lander({
         </div>
       </div>
 
-      {/* Right column, bottom: the cards. */}
-      <div
+      {/* Bottom-left: links, two plain untitled lists. */}
+      <nav
         data-slot
-        className="z-30 grid gap-4 self-end md:grid-cols-[3fr_2fr] lg:col-start-3 lg:row-start-3 lg:grid-cols-1 lg:pl-(--board-gutter)"
+        aria-label="Links"
+        className="z-30 flex gap-x-12 self-end font-medium lg:col-start-1 lg:row-start-3"
       >
-        <ProfileCard facts={home.profileFacts ?? []} />
-        <ContactCard
-          settings={settings}
-          location={home.location}
-          timeZone={home.timeZone}
-        />
-      </div>
+        <SocialList settings={settings} />
+        <WorkList settings={settings} />
+      </nav>
     </section>
   );
 }

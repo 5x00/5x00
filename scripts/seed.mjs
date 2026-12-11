@@ -233,7 +233,7 @@ async function main() {
       }),
       member({ _type: "labelValue", label: "Focus", value: "CG, AI, film" }),
     ],
-    location: "Kozhikode, Kerala, IN",
+    location: "Kozhikode, India",
     timeZone: "Asia/Kolkata",
     selectedWorks: works
       .slice(0, 6)

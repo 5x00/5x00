@@ -1,13 +1,15 @@
 import { Suspense } from "react";
 import { ContactFooter } from "@/components/site/ContactFooter";
 import { AllWorks, AllWorksFiltered } from "@/components/home/AllWorks";
-import { BoardImages } from "@/components/home/BoardImages";
-import { ImageRepel } from "@/components/home/ImageRepel";
 import { IntroSequence } from "@/components/home/IntroSequence";
 import { Lander } from "@/components/home/Lander";
 import { SelectedWorks } from "@/components/home/SelectedWorks";
 import { ThemeZone } from "@/components/home/ThemeZone";
 import { getHome } from "@/sanity/lib/content";
+import { squareImageUrl } from "@/sanity/lib/image";
+
+/** Trail image edge in CDN px (about 2x its largest on-screen size). */
+const TRAIL_PX = 480;
 
 export default async function Home() {
   const { home, works, workTypes, settings } = await getHome();
@@ -21,14 +23,17 @@ export default async function Home() {
     );
   }
 
+  // R6: the lander has no fixed images; these feed the hover trail.
+  const trailImages = [...(home.heroImages ?? []), home.portrait]
+    .filter((img) => img?.asset)
+    .map((img) => squareImageUrl(img, TRAIL_PX));
+
   return (
     <main className="flex-1">
       {/* R4: the lander is the only intro screen (About merged into it).
           IntroSequence (2.2) assembles the lander on first paint. */}
       <IntroSequence>
-        <BoardImages lander={home.heroImages ?? []} portrait={home.portrait} />
-        <ImageRepel />
-        <Lander home={home} settings={settings} />
+        <Lander home={home} settings={settings} trailImages={trailImages} />
       </IntroSequence>
       {/* Dark from Selected Works through the All Works list (3.2), back to
           light for the footer (3.3). */}

@@ -30,6 +30,12 @@ export const stagger = {
   rows: 0.04,
 } as const;
 
+/** Lander image trail (R6): each image pops in, holds, then fades slowly. */
+export const trail = {
+  hold: 0.35,
+  fade: 1.6,
+} as const;
+
 /** Intro loader timing (plan §4.2), in seconds. */
 export const intro = {
   /** Shortest full sequence, so it never flashes. */

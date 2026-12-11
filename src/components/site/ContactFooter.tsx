@@ -21,7 +21,7 @@ const COPYRIGHT = "© 2026 day-dream";
  */
 export function ContactFooter({
   settings,
-  location = "Kozhikode, Kerala, IN",
+  location = "Kozhikode, India",
   timeZone = "Asia/Kolkata",
 }: {
   settings: SiteSettings;
@@ -39,7 +39,7 @@ export function ContactFooter({
       rows={{ base: 5, md: 5, lg: 4 }}
       slots={{
         A0: <p>{location}</p>,
-        B0: <LiveClock timeZone={timeZone} bracketed />,
+        B0: <LiveClock timeZone={timeZone} format="square" />,
         C1: settings && {
           content: <SocialLinks settings={settings} className="lg:flex-col" />,
           className: "z-30 max-lg:col-span-full max-lg:row-start-2",
