@@ -29,6 +29,12 @@ Where these conflict with the plan, **these win**.
   - The image layer spans **lander + About**, so the scattered images continue down and the two sections read as one background. About stays on the light board; the dark theme still starts at Selected Works.
 - **Content model** (plan §3.1): `homePage` gains `aboutLabel`, `aboutText`, `portrait`, `aboutImages` (1–2), `profileFacts` (label/value list) and `location`. Email still comes from `siteSettings`.
 
+### R2 — 2026-12-11: All Works list styling (3.2 review)
+
+- **Names** in Urbanist **Black (900)** on the dark board (light text; the list stays dark as in the plan). Mobile uses `text-list-sm` (10vw) for bigger tap targets.
+- **Thumbnails** have rounded corners.
+- **Hover / focus:** the name scales up slightly (1.03) and the thumbnail scales slightly (1.06); other rows dim to 50%. This **replaces** the plan's widen-to-flush-right (§4.5), so there is no width measuring.
+
 ## Overview
 
 | #   | Execution phase   | Plan phases                   | Status      |
@@ -110,10 +116,10 @@ Goal: the rest of the home page, scroll and theme flow included. Plan §4.4–4.
 - **Done when:** pin + arrows + progress work; native row on touch; clean handoff to the list.
 
 ### 3.2 All Works list (plan phase 7, §4.5)
-- [ ] Rows: square thumbnail + huge uppercase name; all works listed (open decision #4)
-- [ ] Filter bar with `?type=` URL state; GSAP Flip transitions
-- [ ] Hover/focus widen pushes the name flush right (measured after fonts load, re-measured on resize); others dim; touch fallback
-- **Done when:** Flip filter with URL state; hover with no layout jump; touch fallback.
+- [x] Rows: square thumbnail + huge uppercase name; all works listed (open decision #4)
+- [x] Filter bar with `?type=` URL state; GSAP Flip transitions
+- [x] Hover/focus: subtle scale of name + rounded thumbnail (R2, replaces the widen); others dim; touch fallback
+- **Done when:** Flip filter with URL state; hover scale with no layout jump; touch fallback.
 
 ### 3.3 Contact footer (plan phase 8, §4.6)
 - [ ] Light board bookend (dark → light), shared `BoardGrid`

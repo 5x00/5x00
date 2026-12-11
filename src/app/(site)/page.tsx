@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { About } from "@/components/home/About";
+import { AllWorks, AllWorksFiltered } from "@/components/home/AllWorks";
 import { BoardImages } from "@/components/home/BoardImages";
 import { IntroSequence } from "@/components/home/IntroSequence";
 import { Lander } from "@/components/home/Lander";
@@ -7,7 +9,7 @@ import { ThemeZone } from "@/components/home/ThemeZone";
 import { getHome } from "@/sanity/lib/content";
 
 export default async function Home() {
-  const { home, settings } = await getHome();
+  const { home, works, workTypes, settings } = await getHome();
 
   if (!home) {
     return (
@@ -35,8 +37,12 @@ export default async function Home() {
           light for the footer (3.3). */}
       <ThemeZone>
         <SelectedWorks works={home.selectedWorks ?? []} />
+        {/* ?type= is read on the client; the prerendered HTML is the full list. */}
+        <Suspense fallback={<AllWorks works={works} workTypes={workTypes} />}>
+          <AllWorksFiltered works={works} workTypes={workTypes} />
+        </Suspense>
       </ThemeZone>
-      {/* Phase 3: All Works, footer. */}
+      {/* Phase 3.3: footer. */}
     </main>
   );
 }

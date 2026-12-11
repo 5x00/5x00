@@ -6,7 +6,7 @@
 - **Execution order:** [docs/EXECUTION.md](docs/EXECUTION.md), with 5 phases split into sub-phases. Its **Revisions** section overrides the plan where they conflict.
 - **References:** `docs/references/` (`ref-board`, `ref-carousel`, `ref-list`, `ref-about`). They're named by content, not by the brief's numbering.
 
-**Current phase:** 3.1 done, awaiting review. Next: 3.2 (All Works list).
+**Current phase:** 3.2 done, awaiting review. Next: 3.3 (Contact footer).
 
 ## Rules
 
@@ -16,12 +16,13 @@
 - Use the motion tokens only (no ad-hoc eases or durations). Every animated feature has a reduced-motion path.
 - Import GSAP and plugins only from `@/lib/gsap`; read reduced motion via `@/lib/reduced-motion`.
 - `cacheComponents` is on: pages you leave stay in the DOM hidden (React `<Activity>`), with effects cleaned up and re-run on return. Create all GSAP/ScrollTrigger work inside `useGSAP` so it is reverted on hide and rebuilt on show.
-- Board layout: `@/components/board/BoardGrid` (invisible grid, `fill` = full screen). Slots are `A0`–`C8` (letter = column, 0 = short top row); spanning content goes in its children on the 12-col overlay. Tokens: `globals.css` (colours `board/ink/line`, text `label/hero/hero-sm/statement/list`, fonts `font-display` (Urbanist, titles) / `font-sans` (Manrope), `--motion-*`) and `@/lib/motion` (GSAP eases/durations). Dark theme = `data-theme="dark"` on any wrapper.
+- Board layout: `@/components/board/BoardGrid` (invisible grid, `fill` = full screen). Slots are `A0`–`C8` (letter = column, 0 = short top row); spanning content goes in its children on the 12-col overlay. Tokens: `globals.css` (colours `board/ink/line`, text `label/hero/hero-sm/statement/list/list-sm`, fonts `font-display` (Urbanist, titles) / `font-sans` (Manrope), `--motion-*`) and `@/lib/motion` (GSAP eases/durations). Dark theme = `data-theme="dark"` on any wrapper.
 - Content: fetch only through `@/sanity/lib/content` (`getHome`, `getWork`, `getWorkSlugs`), which wrap `sanityFetch` (`"use cache"` + `cacheTag(<_type>)` + `cacheLife("max")`). Schemas in `src/sanity/schemaTypes`; result types in `src/sanity/lib/types.ts`. `/studio` sits outside the `(site)` route group so Lenis never wraps it. Secrets live in `.env.local` only.
 - Home: `src/components/home/` (`Lander`, `Headline`, `About`, `BoardImages`). Headline glyphs are `[data-char]` spans; images are `[data-board-image="n"]` in pop-in order; both sections are transparent over the shared image layer. Image positions are a per-breakpoint table in `BoardImages.tsx` (base / md / lg).
 - Intro: `IntroSequence` wraps lander + About (`data-intro` pending → running → done) and fires `INTRO_DONE_EVENT` on window when finished; start anything that needs final glyph positions after it. Lander images carry `data-pop`.
 - Carrom (2.3): `src/components/home/carrom/` — `world.ts` (`CarromWorld`, all tuning in `PHYS`) gets Matter.js injected (dynamic import in `CarromLetters`, slot B4 of the lander, which also renders Reset). Letters move via inline `transform` only; `#lander[data-carrom="on"]` while live. Anything else that transforms `[data-char]` must not run while it is on.
-- Selected Works (3.1): `SelectedWorks.tsx` pins (≥768px, motion) or falls back to a native snap row; arrows + readout share one position model. `ThemeZone` sets `body[data-theme="dark"]` while it spans the viewport middle. Put the 3.2 list inside the same `ThemeZone` in `page.tsx`.
+- Selected Works (3.1): `SelectedWorks.tsx` pins (≥768px, motion) or falls back to a native snap row; arrows + readout share one position model. `ThemeZone` sets `body[data-theme="dark"]` while it spans the viewport middle.
+- All Works (3.2, R2): `AllWorks.tsx`; `?type=` is read via `useSearchParams` in `AllWorksFiltered`, wrapped in `<Suspense>` with the unfiltered list as fallback (keeps `/` static). Filters use `pushState`; rows stay in the DOM and toggle `display` so Flip animates leavers. The hover dim rule lives in `globals.css`. The footer (3.3) goes **after** the `ThemeZone` so it is light.
 - Kill and recreate ScrollTriggers on route change; call `ScrollTrigger.refresh()` after list/carousel images load.
 
 ## Stack

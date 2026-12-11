@@ -68,6 +68,10 @@
   --text-list--letter-spacing: -0.03em;
   --text-list--font-weight: 700;
 
+  --text-list-sm: 10vw; /* mobile list: bigger tap targets */
+  --text-list-sm--line-height: 0.9;
+  --text-list-sm--letter-spacing: -0.03em;
+
   --ease-expo-out: var(--motion-ease-out);
   --ease-expo-in-out: var(--motion-ease-in-out);
 }
@@ -105,6 +109,17 @@ body {
 html[data-carrom-drag],
 html[data-carrom-drag] * {
   cursor: grabbing !important;
+}
+
+/* All Works (3.2): while one row is hovered (pointer devices) or focused,
+   the others dim. Touch devices never match hover, so rows stay full. */
+@media (hover: hover) {
+  [data-works-list]:has(a:hover) a:not(:hover) {
+    opacity: 0.5;
+  }
+}
+[data-works-list]:has(a:focus-visible) a:not(:focus-visible) {
+  opacity: 0.5;
 }
 
 @media (prefers-reduced-motion: reduce) {
