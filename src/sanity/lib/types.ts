@@ -104,6 +104,8 @@ export type WorkPageData = {
     title: string;
     slug: string;
     client?: string;
+    /** Labels `client` on the work page; default "client". */
+    clientRole?: "client" | "agency";
     year?: number;
     role?: string;
     summary?: string;

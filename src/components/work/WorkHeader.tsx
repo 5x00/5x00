@@ -75,7 +75,10 @@ export function WorkHeader({ work }: { work: Work }) {
   );
 
   const meta = [
-    { label: "Client", value: work.client },
+    {
+      label: work.clientRole === "agency" ? "Agency" : "Client",
+      value: work.client,
+    },
     { label: "Year", value: work.year?.toString() },
     { label: "Type", value: work.types?.map((t) => t.title).join(", ") },
     { label: "Role", value: work.role },

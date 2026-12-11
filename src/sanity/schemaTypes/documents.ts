@@ -61,7 +61,29 @@ export const work = defineType({
       options: { source: "title" },
       validation: (rule) => rule.required(),
     }),
-    defineField({ name: "client", type: "string", group: "info" }),
+    defineField({
+      name: "clientRole",
+      title: "Client or agency",
+      description:
+        "Whether the name below is the client or the agency you worked through. The work page labels it to match.",
+      type: "string",
+      group: "info",
+      initialValue: "client",
+      options: {
+        layout: "radio",
+        direction: "horizontal",
+        list: [
+          { title: "Client", value: "client" },
+          { title: "Agency", value: "agency" },
+        ],
+      },
+    }),
+    defineField({
+      name: "client",
+      title: "Client / agency name",
+      type: "string",
+      group: "info",
+    }),
     defineField({
       name: "year",
       type: "number",

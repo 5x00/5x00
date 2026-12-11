@@ -245,7 +245,8 @@ const WORKS = [
   {
     slug: "costa-coffee-ksa",
     title: "Costa Coffee KSA",
-    client: "Costa Coffee KSA",
+    clientRole: "agency",
+    client: "Art Leaves A Mark",
     year: 2026,
     types: ["film"],
     role: "Shot planning, CG blockout, AI generation, edit, sound, grade",
@@ -275,13 +276,13 @@ const WORKS = [
       vid(loop(FILMS.costa, "Costa packshot with the canned coffee range", { ss: 40, t: 5, at: 1.5 }), "third", "Packshots"),
     ],
     credits: credits({
-      Agency: "Art Leaves A Mark",
       Tools: "Blender, Seedance, Minimax, Claude, Topaz Labs, After Effects",
     }),
   },
   {
     slug: "cybersecurity-pilot",
     title: "Cybersecurity — Pilot",
+    clientRole: "agency",
     client: "Art Leaves A Mark",
     year: 2026,
     types: ["film"],
@@ -299,7 +300,6 @@ const WORKS = [
       vid(loop(FILMS.cyber, "A crocheted Safety Star superhero on a rooftop", { ss: 101.6, t: 6.6, at: 3 }), "third", "Safety Star"),
     ],
     credits: credits({
-      Agency: "Art Leaves A Mark",
       Tools: "Kling, Seedance, Topaz Labs, After Effects",
     }),
   },
@@ -408,7 +408,8 @@ const WORKS = [
   {
     slug: "toyota-hilux",
     title: "Toyota Hilux",
-    client: "Toyota",
+    clientRole: "agency",
+    client: "Art Leaves A Mark",
     year: 2025,
     types: ["cg-ai"],
     role: "CG+AI pipeline, ComfyUI workflows, upscale",
@@ -428,14 +429,14 @@ const WORKS = [
       img(`${HILUX}/557071561_18523368934045658_1575129691087845105_n.jpg`, "The Hilux on a snowy mountain ledge beside a hiker", "third", "Campaign KV"),
     ],
     credits: credits({
-      Agency: "Art Leaves A Mark",
       Tools: "Blender, ComfyUI, FLUX.1-dev",
     }),
   },
   {
     slug: "toyota-glanza",
     title: "Toyota Glanza",
-    client: "Toyota",
+    clientRole: "agency",
+    client: "Art Leaves A Mark",
     year: 2025,
     types: ["cg-ai"],
     role: "CG+AI pipeline, ComfyUI workflows",
@@ -463,14 +464,14 @@ const WORKS = [
       img(`${GLANZA}/SHOT4_1926_sRGB_Dutch Angle.jpg`, "The red Glanza drives past bright yellow walls, shot at a Dutch angle", "full"),
     ],
     credits: credits({
-      Agency: "Art Leaves A Mark",
       Tools: "Blender, ComfyUI, FLUX.1-dev",
     }),
   },
   {
     slug: "skoda-visuals",
     title: "Skoda Slavia, Superb & Kodiaq",
-    client: "Skoda",
+    clientRole: "agency",
+    client: "Gaurav Mishra Photography",
     year: 2026,
     types: ["cg-ai"],
     role: "CG, ComfyUI workflows, retouch",
@@ -488,14 +489,14 @@ const WORKS = [
       img(`${CLIENT}/Skoda Range Monsoon/Skoda Monsoon 4K.jpg`, "A red Kylaq, blue Kodiaq and white Kushaq on a wet mountain road", "half", "Kylaq · Kodiaq · Kushaq · monsoon range visual"),
     ],
     credits: credits({
-      Agency: "Gaurav Mishra Production",
       Tools: "Blender, ComfyUI, Flux.1-dev, Topaz Labs, Photoshop",
     }),
   },
   {
     slug: "kludi-concepts",
     title: "Kludi Concepts",
-    client: "Kludi",
+    clientRole: "agency",
+    client: "Dentsu",
     year: 2025,
     types: ["cg-ai"],
     role: "Key visual concepts",
@@ -510,7 +511,7 @@ const WORKS = [
       img(`${KLUDI}/KV5.png`, "A stone vanity with a brass tap overlooking a misty beach", "half"),
       img(`${KLUDI}/KV6.png`, "A brass bath filler against a wall of flowing sand-coloured layers", "half"),
     ],
-    credits: credits({ Agency: "Dentsu" }),
+    credits: credits({}),
   },
   {
     slug: "pony-brand-visual-systems",
@@ -663,6 +664,7 @@ function buildWork(w, i) {
     title: w.title,
     slug: { _type: "slug", current: w.slug },
     client: w.client,
+    clientRole: w.clientRole ?? "client",
     year: w.year,
     workTypes: w.types.map((t) =>
       member({ _type: "reference", _ref: `seed-workType-${t}` }),

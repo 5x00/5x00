@@ -64,7 +64,7 @@ export const HOME_QUERY = defineQuery(`{
 
 export const WORK_QUERY = defineQuery(`{
   "work": *[_type == "work" && slug.current == $slug][0]{
-    _id, title, "slug": slug.current, client, year, role, summary,
+    _id, title, "slug": slug.current, client, clientRole, year, role, summary,
     externalLink,
     "types": workTypes[]->${TYPE},
     cover ${MEDIA},
