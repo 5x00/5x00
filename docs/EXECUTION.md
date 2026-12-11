@@ -42,6 +42,15 @@ Where these conflict with the plan, **these win**.
 - **Square brackets everywhere**, replacing the plan's round ones: `[ 09 ]`, `[ 04 / 09 ]`-style counts, `[ 64% ]`, `[↺] Reset`, `[ Copied ]`, `[ 21:14 IST ]`, `21:14 [IST]`.
 - **About** (lg): label + statement on the left, profile and contact cards stacked on the right, with space between. Below lg it stacks (text, then cards).
 
+### R4 — 2026-12-11: one-screen lander (About merged in), 6 selected works
+
+- **No big headline and no separate About section.** The lander is one screen: the About statement on the left in `text-lead` (a step above `text-statement`, black), the profile and contact cards on the right, with socials and the `[tagline]` above them. No visible "About me" label (kept as a screen-reader heading); the page `h1` is sr-only (hero lines 1 + 2).
+- **No lander labels:** location, "Est. 2014" and "01–09." are gone (location is in the contact card).
+- **Images:** rounded corners (`IMAGE_RADIUS` in `@/lib/board`), behind the lander only: portrait + the 6 lander images on lg, portrait + 3 below lg. The extra About images are no longer shown.
+- **Carrom (2.3) now runs on the statement's first sentence** (if under ~48 characters, e.g. "Hello, I'm Subin Krishna."). The loader reveals those glyphs first, then fades in the rest of the statement, socials, tagline and cards.
+- **Selected Works: 6**, not 9 (schema rule, query slice, seed; the seeded home page was trimmed to its first 6).
+- Schema: `heroLine1/2` (now the sr-only heading), `boardLabels` and `aboutImages` are kept but no longer shown; their Studio descriptions say so.
+
 ## Overview
 
 | #   | Execution phase   | Plan phases                   | Status      |

@@ -236,7 +236,7 @@ async function main() {
     location: "Kozhikode, Kerala, IN",
     timeZone: "Asia/Kolkata",
     selectedWorks: works
-      .slice(0, 9)
+      .slice(0, 6)
       .map((w) => member({ _type: "reference", _ref: w._id })),
   });
 

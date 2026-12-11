@@ -1,0 +1,60 @@
+/**
+ * The lander statement (R4). Its first sentence, if short, is split into one
+ * aria-hidden span per glyph (`data-char`): the loader reveals them and the
+ * carrom physics (2.3) lets you flick them. The rest of the text fades in
+ * after them (`data-slot`, picked up by IntroSequence). The real text is in
+ * an sr-only copy for assistive tech.
+ */
+const LEAD_MAX = 48;
+
+/** "Hello, I'm Subin Krishna. More text…" → lead + rest. */
+export function splitLead(text: string): { lead: string | null; rest: string } {
+  const match = text.match(/^([^\n]*?[.!?])(\s+|$)/);
+  if (!match || match[1].length > LEAD_MAX) return { lead: null, rest: text };
+  return { lead: match[1], rest: text.slice(match[0].length) };
+}
+
+export function Statement({
+  text,
+  className = "",
+}: {
+  text: string;
+  className?: string;
+}) {
+  const { lead, rest } = splitLead(text.trim());
+  return (
+    <p className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
+        {lead && <Glyphs text={lead} />}
+        {lead && rest && " "}
+        {rest && (
+          <span data-slot className="whitespace-pre-line">
+            {rest}
+          </span>
+        )}
+      </span>
+    </p>
+  );
+}
+
+/** Words stay unbreakable; each character is its own inline-block span. */
+function Glyphs({ text }: { text: string }) {
+  const words = text.split(" ").filter(Boolean);
+  return (
+    <>
+      {words.map((word, w) => (
+        <span key={w}>
+          {w > 0 && " "}
+          <span className="inline-block whitespace-nowrap">
+            {Array.from(word).map((char, c) => (
+              <span key={c} data-char className="inline-block">
+                {char}
+              </span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </>
+  );
+}

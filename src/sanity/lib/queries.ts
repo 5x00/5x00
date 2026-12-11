@@ -41,7 +41,8 @@ export const HOME_QUERY = defineQuery(`{
     portrait ${IMAGE},
     aboutImages[] ${IMAGE},
     profileFacts[]{ label, value },
-    selectedWorks[]->{
+    // R4: six selected works (the schema enforces it; slice for safety).
+    selectedWorks[0...6]->{
       _id, title, "slug": slug.current,
       cardImage ${IMAGE},
       "primaryType": workTypes[0]->${TYPE},

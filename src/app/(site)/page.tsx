@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { About } from "@/components/home/About";
 import { ContactFooter } from "@/components/site/ContactFooter";
 import { AllWorks, AllWorksFiltered } from "@/components/home/AllWorks";
 import { BoardImages } from "@/components/home/BoardImages";
@@ -23,16 +22,11 @@ export default async function Home() {
 
   return (
     <main className="flex-1">
-      {/* Lander + About share one image layer (R1), so it sits behind both.
+      {/* R4: the lander is the only intro screen (About merged into it).
           IntroSequence (2.2) assembles the lander on first paint. */}
       <IntroSequence>
-        <BoardImages
-          lander={home.heroImages ?? []}
-          portrait={home.portrait}
-          about={home.aboutImages ?? []}
-        />
+        <BoardImages lander={home.heroImages ?? []} portrait={home.portrait} />
         <Lander home={home} settings={settings} />
-        <About home={home} settings={settings} />
       </IntroSequence>
       {/* Dark from Selected Works through the All Works list (3.2), back to
           light for the footer (3.3). */}

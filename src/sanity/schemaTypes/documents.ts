@@ -167,6 +167,8 @@ export const homePage = defineType({
     defineField({
       name: "heroLine1",
       title: "Headline line 1",
+      description:
+        "Page heading for search engines and screen readers (not shown since R4).",
       type: "string",
       group: "lander",
       initialValue: "Hello I'm",
@@ -175,6 +177,7 @@ export const homePage = defineType({
     defineField({
       name: "heroLine2",
       title: "Headline line 2",
+      description: "Second half of the page heading (not shown since R4).",
       type: "string",
       group: "lander",
       initialValue: "Subin Krishna",
@@ -199,7 +202,8 @@ export const homePage = defineType({
     defineField({
       name: "boardLabels",
       title: "Small labels",
-      description: 'Short strings for empty cells, e.g. "Est. 2014", "01–09.".',
+      description:
+        "Not shown on the site since R4 (kept so existing content is not lost).",
       type: "array",
       group: "lander",
       of: [defineArrayMember({ type: "string" })],
@@ -207,6 +211,7 @@ export const homePage = defineType({
     defineField({
       name: "aboutLabel",
       title: "Label",
+      description: "Screen-reader heading only (no visible label since R4).",
       type: "string",
       group: "about",
       initialValue: "About me",
@@ -214,7 +219,8 @@ export const homePage = defineType({
     defineField({
       name: "aboutText",
       title: "Statement",
-      description: "The large centred paragraph. Line breaks are kept.",
+      description:
+        "The lander statement. Its first sentence (if under ~48 characters) becomes the flickable carrom letters. Line breaks are kept.",
       type: "text",
       rows: 6,
       group: "about",
@@ -230,11 +236,11 @@ export const homePage = defineType({
       name: "aboutImages",
       title: "Extra images",
       description:
-        "1–2 images that sit around the About text, continuing the lander images.",
+        "Not shown on the site since R4 (kept so existing content is not lost).",
       type: "array",
       group: "about",
       of: [defineArrayMember({ type: "altImage" })],
-      validation: (rule) => rule.min(1).max(2),
+      validation: (rule) => rule.max(2),
     }),
     defineField({
       name: "profileFacts",
@@ -263,11 +269,11 @@ export const homePage = defineType({
     defineField({
       name: "selectedWorks",
       title: "Selected works",
-      description: "Exactly 9, in carousel order.",
+      description: "Exactly 6, in carousel order.",
       type: "array",
       group: "works",
       of: [defineArrayMember({ type: "reference", to: [{ type: "work" }] })],
-      validation: (rule) => rule.required().length(9).unique(),
+      validation: (rule) => rule.required().length(6).unique(),
     }),
   ],
   preview: { prepare: () => ({ title: "Home page" }) },

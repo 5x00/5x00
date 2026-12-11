@@ -1,96 +1,72 @@
 import { Image } from "next-sanity/image";
+import { IMAGE_RADIUS } from "@/lib/board";
 import type { SanityImage } from "@/sanity/lib/types";
 
 /**
- * The scattered images behind the lander and About (plan §4.1 + R1). One
- * layer spans both sections so images can sit across the boundary and the
- * two screens read as one background.
+ * The rounded images behind the lander (plan §4.1, R4: lander + About are
+ * one screen, so this layer covers the lander only).
  *
  * Positions are fixed in code, not set in the CMS. Units: `svh` from the top
- * of the lander (About starts at 100svh), `%`/`vw` across. Two sets:
- *   - base (phones) and md (tablets): 4 lander images + portrait + 1 About image
- *   - lg: all 6 lander images + portrait + 2 About images
- * `data-board-image` gives the pop-in order for the loader (2.2) and marks
- * the images as colliders for the carrom physics (2.3).
+ * of the lander, `%`/`vw` across. Two sets:
+ *   - base / md: portrait + 3 lander images in the band the lander keeps
+ *     free between the socials and the statement
+ *   - lg: portrait + all 6 lander images, in the gaps around the statement
+ *     (left) and the socials / cards (right column)
+ * Every image pops in during the loader (2.2, `data-pop`, in DOM order) and
+ * is a static collider for the carrom letters (2.3).
  */
 
 type Slot = { className: string; sizes: string };
 
-// Lander images 1–6, in pop-in order. L4 and L6 straddle into About.
+// Lander images 1–6, in pop-in order (after the portrait).
 const LANDER: Slot[] = [
   {
     className:
-      "top-[17svh] right-[6%] w-[34vw] md:top-[14svh] md:right-[8%] md:w-[22vw] lg:top-[13svh] lg:right-auto lg:left-[21%] lg:w-[15vw]",
-    sizes: "(min-width: 1024px) 15vw, (min-width: 768px) 22vw, 34vw",
+      "top-[11svh] right-[6%] w-[28vw] md:top-[12svh] md:right-[10%] md:w-[20vw] lg:top-[8svh] lg:right-auto lg:left-[22%] lg:w-[12vw]",
+    sizes: "(min-width: 1024px) 12vw, (min-width: 768px) 20vw, 28vw",
   },
   {
     className:
-      "top-[66svh] left-[8%] w-[30vw] md:top-[80svh] md:left-[6%] md:w-[20vw] lg:top-[26svh] lg:right-[-3vw] lg:left-auto lg:w-[14vw]",
-    sizes: "(min-width: 1024px) 14vw, (min-width: 768px) 20vw, 30vw",
+      "top-[25svh] left-[42%] w-[22vw] md:top-[24svh] md:left-[44%] md:w-[15vw] lg:top-[5svh] lg:left-[46%] lg:w-[10vw]",
+    sizes: "(min-width: 1024px) 10vw, (min-width: 768px) 15vw, 22vw",
   },
   {
     className:
-      "top-[72svh] right-[-4vw] w-[36vw] md:top-[62svh] md:right-[-3vw] md:w-[24vw] lg:top-[74svh] lg:right-auto lg:left-[2%] lg:w-[15vw]",
-    sizes: "(min-width: 1024px) 15vw, (min-width: 768px) 24vw, 36vw",
+      "top-[22svh] right-[-6vw] w-[20vw] md:top-[22svh] md:right-[-3vw] md:w-[14vw] lg:top-[78svh] lg:right-auto lg:left-[3%] lg:w-[11vw]",
+    sizes: "(min-width: 1024px) 11vw, (min-width: 768px) 14vw, 20vw",
   },
   {
-    className:
-      "top-[90svh] left-[40%] w-[28vw] md:top-[90svh] md:left-[46%] md:w-[20vw] lg:top-[82svh] lg:left-[58%] lg:w-[15vw]",
-    sizes: "(min-width: 1024px) 15vw, (min-width: 768px) 20vw, 28vw",
+    className: "hidden lg:block lg:top-[76svh] lg:left-[36%] lg:w-[12vw]",
+    sizes: "12vw",
   },
   {
-    className: "hidden lg:block lg:top-[58svh] lg:right-[5%] lg:w-[10vw]",
-    sizes: "10vw",
-  },
-  {
-    className: "hidden lg:block lg:top-[96svh] lg:left-[24%] lg:w-[11vw]",
+    className: "hidden lg:block lg:top-[33svh] lg:right-[-2vw] lg:w-[11vw]",
     sizes: "11vw",
+  },
+  {
+    className: "hidden lg:block lg:top-[82svh] lg:left-[56%] lg:w-[8vw]",
+    sizes: "8vw",
   },
 ];
 
-// About: portrait first, then the extra images.
 const PORTRAIT: Slot = {
   className:
-    "top-[104svh] right-[6%] w-[30vw] md:top-[106svh] md:right-[8%] md:w-[22vw] lg:top-[128svh] lg:right-auto lg:left-[4%] lg:w-[16vw]",
-  sizes: "(min-width: 1024px) 16vw, (min-width: 768px) 22vw, 30vw",
+    "top-[12svh] left-[4%] w-[32vw] md:top-[11svh] md:left-[6%] md:w-[22vw] lg:top-[5svh] lg:right-[2%] lg:left-auto lg:w-[11vw]",
+  sizes: "(min-width: 1024px) 11vw, (min-width: 768px) 22vw, 32vw",
 };
-const ABOUT: Slot[] = [
-  {
-    className:
-      "top-[100svh] left-[-4vw] w-[26vw] md:top-[102svh] md:left-[-3vw] md:w-[18vw] lg:top-[110svh] lg:right-[4%] lg:left-auto lg:w-[12vw]",
-    sizes: "(min-width: 1024px) 12vw, (min-width: 768px) 18vw, 26vw",
-  },
-  {
-    className: "hidden lg:block lg:top-[160svh] lg:right-[-2vw] lg:w-[14vw]",
-    sizes: "14vw",
-  },
-];
 
 export function BoardImages({
   lander,
   portrait,
-  about = [],
 }: {
   lander: SanityImage[];
   portrait?: SanityImage | null;
-  about?: SanityImage[];
 }) {
   const items = [
-    ...lander.slice(0, LANDER.length).map((image, i) => ({
-      image,
-      slot: LANDER[i],
-      preload: i < 4, // the 4 shown at every size
-      pop: true,
-    })),
-    ...(portrait
-      ? [{ image: portrait, slot: PORTRAIT, preload: false, pop: false }]
-      : []),
-    ...about.slice(0, ABOUT.length).map((image, i) => ({
-      image,
-      slot: ABOUT[i],
-      preload: false,
-      pop: false,
-    })),
+    ...(portrait ? [{ image: portrait, slot: PORTRAIT }] : []),
+    ...lander
+      .slice(0, LANDER.length)
+      .map((image, i) => ({ image, slot: LANDER[i] })),
   ];
 
   return (
@@ -98,13 +74,13 @@ export function BoardImages({
       aria-hidden
       className="pointer-events-none absolute inset-x-0 top-0 h-full overflow-x-clip"
     >
-      {items.map(({ image, slot, preload, pop }, i) =>
+      {items.map(({ image, slot }, i) =>
         image.asset ? (
           <div
             key={i}
             data-board-image={i}
-            // Lander images pop in during the intro (2.2).
-            data-pop={pop ? "" : undefined}
+            data-pop=""
+            style={{ borderRadius: IMAGE_RADIUS }}
             className={`absolute aspect-square overflow-hidden bg-surface ${slot.className}`}
           >
             <Image
@@ -112,7 +88,8 @@ export function BoardImages({
               alt=""
               fill
               sizes={slot.sizes}
-              preload={preload}
+              // Portrait + the 3 shown at every size are above the fold.
+              preload={i < 4}
               placeholder={image.asset.metadata?.lqip ? "blur" : "empty"}
               className="object-cover"
             />

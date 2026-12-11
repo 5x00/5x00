@@ -6,6 +6,11 @@ import type Lenis from "lenis";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { dur, ease, intro, stagger } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
+import { IMAGE_RADIUS } from "@/lib/board";
+
+// Clip-path reveal that keeps the images' rounded corners while it runs.
+const CLIP_CLOSED = `inset(50% 50% 50% 50% round ${IMAGE_RADIUS})`;
+const CLIP_OPEN = `inset(0% 0% 0% 0% round ${IMAGE_RADIUS})`;
 
 const SEEN_KEY = "5x00:intro-seen";
 /** Fired on window when the intro has finished (the carrom physics waits for it). */
@@ -18,7 +23,8 @@ export const INTRO_DONE_EVENT = "5x00:intro-done";
  *      the lander's [data-slot] cells while data-intro="pending").
  *   2–3. Each visible lander image pops in, in order, as soon as it has
  *      actually loaded, at least `stagger.pop` apart.
- *   4. Fonts ready → headline characters fade up, then CTAs/labels.
+ *   4. Fonts ready → the statement's first-sentence glyphs fade up, then
+ *      the rest of the statement, socials, tagline and cards (R4).
  *   5. Min `intro.min`, hard cap `intro.cap`.
  *   6. Repeat visit this session → a short `intro.short` version.
  *   7. Scroll locked (Lenis stop) until the headline is in.
@@ -108,7 +114,7 @@ export function IntroSequence({ children }: { children: ReactNode }) {
       gsap.set(pops, {
         opacity: 0,
         scale: 0.6,
-        clipPath: "inset(50% 50% 50% 50%)",
+        clipPath: CLIP_CLOSED,
       });
       gsap.set(chars, { opacity: 0, yPercent: 20 });
       gsap.set(fades, { opacity: 0 });
@@ -120,7 +126,7 @@ export function IntroSequence({ children }: { children: ReactNode }) {
         tl.to(pops, {
           opacity: 1,
           scale: 1,
-          clipPath: "inset(0% 0% 0% 0%)",
+          clipPath: CLIP_OPEN,
           duration: dur.fast,
           ease: ease.out,
           stagger: 0.03,
@@ -153,7 +159,7 @@ export function IntroSequence({ children }: { children: ReactNode }) {
           .to(
             box,
             {
-              clipPath: "inset(0% 0% 0% 0%)",
+              clipPath: CLIP_OPEN,
               duration: dur.base,
               ease: ease.out,
             },
@@ -161,7 +167,7 @@ export function IntroSequence({ children }: { children: ReactNode }) {
           );
       });
 
-      // 4. Headline, then CTAs and labels.
+      // 4. First-sentence glyphs, then everything else on the lander.
       const reveal = contextSafe(() => {
         const headlineEnd = dur.base + intro.headlineStagger;
         gsap
