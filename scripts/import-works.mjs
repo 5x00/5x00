@@ -145,7 +145,8 @@ const VERT3 = { cw: 640, ch: 1138 };
  * renamed titles and slugs, so it is kept to avoid re-pointing every work.
  */
 const TYPES = [
-  { id: "film", slug: "image-motion", title: "Image & Motion" },
+  { id: "film", slug: "commercial", title: "Commercial" },
+  { id: "spec", slug: "spec", title: "Spec" },
   { id: "cg-ai", slug: "agents-pipelines", title: "Agents / Pipelines" },
   { id: "pipeline", slug: "pipeline", title: "Tools / Systems" },
   { id: "exploration", slug: "lab", title: "Lab" },
@@ -629,16 +630,16 @@ const WORKS = [
  * the existing documents. Old URLs redirect (next.config.ts MOVED_WORKS).
  */
 const RENAMED = {
-  "agoda-migratory-birds": ["migration-on-budget-agoda", "Migration On Budget - Agoda", ["film", "exploration"]],
-  "american-tourister-haul": ["the-haul-american-tourister", "The Haul - American Tourister", ["film", "exploration"]],
-  "costa-coffee-ksa": ["marketing-film-for-costa-coffee-ksa", "Marketing Film for Costa Coffee KSA", ["film"]],
-  "cybersecurity-pilot": ["edutech-pilot-for-alm", "EduTech Pilot for ALM", ["film"]],
-  "omega-speedmaster": ["speedrun-omega", "Speedrun - Omega", ["film", "exploration"]],
-  "skoda-visuals": ["launch-visuals-for-skoda", "Launch Visuals for Skoda", ["film"]],
-  "kludi-concepts": ["campaign-visuals-for-kludi", "Campaign Visuals for Kludi", ["film"]],
-  "pony-brand-visual-systems": ["visual-systems-for-web3-brands", "Visual Systems for Web3 Brands", ["film"]],
-  "toyota-hilux": ["backplates-assets-for-toyota", "Backplates & Assets for Toyota", ["film"]],
-  "narrative-driven-exploration": ["explorations-2026", "Explorations - 2026", ["film", "exploration"]],
+  "agoda-migratory-birds": ["migration-on-budget-agoda", "Migration On Budget - Agoda", ["spec", "exploration"]],
+  "american-tourister-haul": ["the-haul-american-tourister", "The Haul - American Tourister", ["spec", "exploration"]],
+  "costa-coffee-ksa": ["marketing-film-for-costa-coffee-ksa", "Costa Coffee", ["film"]],
+  "cybersecurity-pilot": ["edutech-pilot-for-alm", "ALM", ["film"]],
+  "omega-speedmaster": ["speedrun-omega", "Speedrun - Omega", ["spec", "exploration"]],
+  "skoda-visuals": ["launch-visuals-for-skoda", "Skoda", ["film"]],
+  "kludi-concepts": ["campaign-visuals-for-kludi", "Kludi", ["film"]],
+  "pony-brand-visual-systems": ["visual-systems-for-web3-brands", "Pony.", ["film"]],
+  "toyota-hilux": ["backplates-assets-for-toyota", "Toyota", ["film"]],
+  "narrative-driven-exploration": ["explorations-2026", "Explorations - 2026", ["exploration"]],
 };
 /** Merged in Studio: this work's gallery is appended to the other's, and it is not created on its own. */
 const MERGED = {
@@ -647,6 +648,22 @@ const MERGED = {
 };
 /** Made spec in Studio. */
 const SPEC = new Set(["omega-speedmaster"]);
+
+/** Type of work, shown in round brackets after the title in All Works. */
+const KINDS = {
+  "costa-coffee-ksa": "Ad Campaign",
+  "cybersecurity-pilot": "EduTech Pilot",
+  "toyota-hilux": "Support Assets",
+  "skoda-visuals": "Launch Visuals",
+  "kludi-concepts": "Campaign Visuals",
+  "pony-brand-visual-systems": "Visual Systems",
+  "agoda-migratory-birds": "Spec Ad",
+  "american-tourister-haul": "Spec Ad",
+  "omega-speedmaster": "Spec Ad",
+  "narrative-driven-exploration": "Films and R&D",
+  blobit: "Desktop App",
+  bananafarm: "Render Farm",
+};
 
 const FINAL_WORKS = WORKS.filter((w) => !MERGED[w.slug]).map((w) => {
   const [slug, title, types] = RENAMED[w.slug] ?? [w.slug, w.title, w.types];
@@ -657,6 +674,7 @@ const FINAL_WORKS = WORKS.filter((w) => !MERGED[w.slug]).map((w) => {
     slug,
     title,
     types,
+    kind: KINDS[w.slug],
     ...(SPEC.has(w.slug) && { clientRole: "spec" }),
     gallery: [...w.gallery, ...merged.flatMap((m) => m.gallery)],
   };
@@ -709,6 +727,7 @@ function buildWork(w, i) {
     orderRank: rank(i),
     title: w.title,
     slug: { _type: "slug", current: w.slug },
+    kind: w.kind,
     client: w.client,
     clientRole: w.clientRole ?? "client",
     year: w.year,

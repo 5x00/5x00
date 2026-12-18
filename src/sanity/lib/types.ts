@@ -29,7 +29,7 @@ export type Media = {
 
 export type LabelValue = { label: string; value: string };
 
-/** Labels the client on the work page; "spec" also gets the [ Spec Ad ] tag. */
+/** Labels the client on the work page; "spec" shows no client. */
 export type ClientRole = "client" | "agency" | "spec";
 
 export type ProductLink = { _key: string; label?: string; url: string };
@@ -48,8 +48,9 @@ export type WorkListItem = {
   _id: string;
   title: string;
   slug: string;
-  /** Home query only (the [ Spec Ad ] tag). */
-  clientRole?: ClientRole | null;
+  /** Home query only: the All Works subtitles, (kind) [ year ]. */
+  kind?: string | null;
+  year?: number | null;
   thumbnail: SanityImage;
   /** 3:4 card, for the All Works hover preview (home query only). */
   cardImage?: SanityImage;
@@ -60,7 +61,7 @@ export type SelectedWork = {
   _id: string;
   title: string;
   slug: string;
-  clientRole?: ClientRole | null;
+  kind?: string | null;
   cardImage: SanityImage;
   primaryType: WorkTypeRef | null;
   imageCount: number;
@@ -114,6 +115,8 @@ export type WorkPageData = {
     client?: string;
     /** Labels `client` on the work page; default "client". */
     clientRole?: ClientRole | null;
+    /** What was made ("Ad Campaign"); falls back to the categories. */
+    kind?: string | null;
     year?: number;
     role?: string;
     summary?: string;
@@ -124,6 +127,8 @@ export type WorkPageData = {
     cover: Media;
     gallery?: GalleryBlock[];
     credits?: LabelValue[];
+    /** Hand-picked in Studio; left out of `others` by getWork. */
+    related?: WorkListItem[] | null;
   } | null;
   others: WorkListItem[];
   settings: SiteSettings;

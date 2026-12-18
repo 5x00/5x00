@@ -84,6 +84,11 @@ Where these conflict with the plan, **these win**.
 | 4   | Work page         | 9 + optional page transitions | Not started |
 | 5   | Ship              | 10, 11                        | Not started |
 
+### R9 — 2026-12-18: Commercial / Spec, All Works subtitles
+- Image & Motion is split into Commercial and Spec. All Works lists Commercial first, then Spec, then the rest.
+- The `[ Spec Ad ]` tag is gone. All Works titles end in `(type of work) [ year ]`, grey, smaller than the title and centred on it.
+- Commercial works are titled with the brand name only.
+
 ---
 
 ## Phase 1 — Foundation

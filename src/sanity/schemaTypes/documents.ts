@@ -1,4 +1,9 @@
-import { defineArrayMember, defineField, defineType } from "sanity";
+import {
+  defineArrayMember,
+  defineField,
+  defineType,
+  getPublishedId,
+} from "sanity";
 import {
   orderRankField,
   orderRankOrdering,
@@ -23,7 +28,8 @@ export const workType = defineType({
     defineField({
       name: "order",
       type: "number",
-      description: "Position in the All Works filter bar (lowest first).",
+      description:
+        "Position in the All Works filter bar, and of its works in the list (lowest first).",
       initialValue: 0,
     }),
   ],
@@ -52,6 +58,8 @@ export const work = defineType({
       name: "title",
       type: "string",
       group: "info",
+      description:
+        "Commercial works: the brand name only. What you made goes in Type of work.",
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -62,10 +70,19 @@ export const work = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: "kind",
+      title: "Type of work",
+      description:
+        'What you made, for example "Ad Campaign", "Support Assets" or "Spec Ad". Shown in round brackets after the title in All Works, before the year.',
+      type: "string",
+      group: "info",
+      validation: (rule) => rule.max(30),
+    }),
+    defineField({
       name: "clientRole",
       title: "Client, agency or spec",
       description:
-        "Whether the name below is the client or the agency you worked through. The work page labels it to match. Spec: an uncommissioned spec ad: no client is shown, and the work gets a [ Spec Ad ] tag in the lists and on its page (so leave it out of the title).",
+        "Whether the name below is the client or the agency you worked through. The work page labels it to match. Spec: uncommissioned, so no client is shown.",
       type: "string",
       group: "info",
       initialValue: "client",
@@ -94,8 +111,9 @@ export const work = defineType({
     }),
     defineField({
       name: "workTypes",
-      title: "Work types",
-      description: "The first one is the primary type.",
+      title: "Categories",
+      description:
+        "The All Works filters. The first one is the primary category and sets where the work sits in the list (Commercial, then Spec, then the rest).",
       type: "array",
       group: "info",
       of: [
@@ -161,6 +179,28 @@ export const work = defineType({
           preview: { select: { title: "label", subtitle: "url" } },
         }),
       ],
+    }),
+    defineField({
+      name: "relatedWorks",
+      title: "Related works",
+      description:
+        "Works worth seeing next to this one, such as the pipeline behind a campaign. Shown on the work page above Other Works, in this order. One-way: add this work on the other one too if it should link back.",
+      type: "array",
+      group: "info",
+      of: [
+        defineArrayMember({
+          type: "reference",
+          to: [{ type: "work" }],
+          options: {
+            // A work can't relate to itself.
+            filter: ({ document }) => ({
+              filter: "_id != $id",
+              params: { id: getPublishedId(document._id) },
+            }),
+          },
+        }),
+      ],
+      validation: (rule) => rule.unique(),
     }),
     defineField({
       name: "thumbnail",

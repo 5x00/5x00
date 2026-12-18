@@ -4,7 +4,6 @@ import { useRef } from "react";
 import { gsap, SplitText, useGSAP } from "@/lib/gsap";
 import { dur, ease, intro, stagger } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
-import { isSpec, SpecTag } from "@/components/ui/SpecTag";
 import type { WorkPageData } from "@/sanity/lib/types";
 import { Media } from "./Media";
 
@@ -94,7 +93,10 @@ export function WorkHeader({ work }: { work: Work }) {
       value: work.clientRole === "spec" ? undefined : work.client,
     },
     { label: "Year", value: work.year?.toString() },
-    { label: "Type", value: work.types?.map((t) => t.title).join(", ") },
+    {
+      label: "Type",
+      value: work.kind ?? work.types?.map((t) => t.title).join(", "),
+    },
     { label: "Role", value: work.role },
   ].filter((m) => m.value);
 
@@ -107,21 +109,12 @@ export function WorkHeader({ work }: { work: Work }) {
       data-work-intro="pending"
       className="px-(--board-gutter) pt-(--board-label-h) text-label text-ink"
     >
-      {/* The spec tag sits top-right of the title, outside the h1 so the
-          title's SplitText never splits it; it comes in with the meta. */}
-      <div className="flex items-start gap-3 md:gap-5">
-        <h1
-          data-work-title
-          className="min-w-0 font-display text-hero-sm text-ink-strong md:text-hero"
-        >
-          {work.title}
-        </h1>
-        {isSpec(work.clientRole) && (
-          <span data-work-meta className="mt-[0.6em] shrink-0">
-            <SpecTag />
-          </span>
-        )}
-      </div>
+      <h1
+        data-work-title
+        className="font-display text-hero-sm text-ink-strong md:text-hero"
+      >
+        {work.title}
+      </h1>
 
       <div className="mt-[8svh] grid grid-cols-2 gap-x-(--board-gutter) gap-y-6 lg:grid-cols-[15fr_15fr_18.5fr_18.5fr_33fr]">
         {meta.map(({ label, value }) => (

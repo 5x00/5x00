@@ -8,7 +8,6 @@ import { Flip, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { IMAGE_RADIUS } from "@/lib/board";
 import { dur, ease } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
-import { isSpec, SpecTag } from "@/components/ui/SpecTag";
 import type { WorkListItem, WorkTypeRef } from "@/sanity/lib/types";
 
 type Props = { works: WorkListItem[]; workTypes: WorkTypeRef[] };
@@ -30,13 +29,15 @@ export function AllWorksFiltered(props: Props) {
  * All Works list (plan §4.5, ref-list; revised 3.2 review: names in the
  * Black weight, hover = subtle scale instead of the widen).
  *
- * - Filter bar: `[ All ]  Image & Motion  Lab …`, state in `?type=` (pushState, so
+ * - Filter bar: `[ All ]  Commercial  Spec …`, state in `?type=` (pushState, so
  *   links can be shared and Back steps through filters).
  * - Every row stays in the DOM; filtering toggles `display`, so GSAP Flip can
  *   fade leavers out, slide stayers, and fade new rows up (≤ dur.base).
+ * - After each title, on its centre line: the kind of work in round brackets
+ *   (by request, like the lander clock) and the year in square ones.
  * - Hover (pointer devices) / focus-visible: the name and the rounded
  *   thumbnail scale up slightly; other rows dim (globals.css); the work's
- *   card image shows in the right column beside the row (md+).
+ *   card image shows in the right column beside the row (lg+).
  */
 export function AllWorks({
   works,
@@ -181,7 +182,7 @@ export function AllWorks({
 
       preview.current = {
         show(i, row) {
-          if (!box.offsetParent) return; // hidden below md
+          if (!box.offsetParent) return; // hidden below lg
           const r = row.getBoundingClientRect();
           const top = w.getBoundingClientRect().top;
           const y = gsap.utils.clamp(
@@ -234,8 +235,8 @@ export function AllWorks({
       // always covers the middle.
       className="relative min-h-svh overflow-x-clip pt-[16svh] pb-[20svh] text-label text-ink"
     >
-      {/* Label row on the board's columns: heading, then the filters. */}
-      <div className="grid gap-y-2 lg:grid-cols-[30fr_70fr]">
+      {/* Label row: heading left, filters right (md+), same gutter each side. */}
+      <div className="grid gap-y-2 md:grid-cols-[auto_1fr] md:items-baseline">
         <h2 id="all-works-title" className="px-(--board-gutter) font-bold">
           All works{" "}
           <span className="text-ink-muted tabular-nums">
@@ -243,7 +244,7 @@ export function AllWorks({
           </span>
         </h2>
         <nav aria-label="Filter works by type" className="px-(--board-gutter)">
-          <ul className="flex flex-wrap gap-x-5 font-medium">
+          <ul className="flex flex-wrap gap-x-5 font-medium md:justify-end">
             {filters.map(({ slug, title }) => {
               const on = slug === active;
               return (
@@ -305,12 +306,19 @@ export function AllWorks({
                   />
                 )}
               </span>
-              <span className="min-w-0 origin-left transition-transform duration-(--motion-base) ease-expo-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] group-focus-visible:underline motion-reduce:transition-none">
-                {work.title}
-                {/* Inside the title so it scales with it; tops of the
-                    capitals level with the title's. */}
-                {isSpec(work.clientRole) && (
-                  <SpecTag capAlign className="ml-[0.15em]" />
+              {/* Title and subtitles scale together. The subtitles drop under
+                  the title only when the row is too narrow. */}
+              <span className="flex min-w-0 origin-left flex-wrap items-center gap-x-[0.35em] transition-transform duration-(--motion-base) ease-expo-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] motion-reduce:transition-none">
+                <span className="min-w-0 group-focus-visible:underline">
+                  {work.title}
+                </span>{" "}
+                {(work.kind || work.year) && (
+                  <span className="flex flex-wrap gap-x-[0.5em] text-[max(0.875rem,0.45em)] font-medium tracking-normal text-ink-muted">
+                    {work.kind && <span>({work.kind})</span>}{" "}
+                    {work.year && (
+                      <span className="tabular-nums">[ {work.year} ]</span>
+                    )}
+                  </span>
                 )}
               </span>
             </Link>
@@ -318,12 +326,13 @@ export function AllWorks({
         ))}
       </ul>
 
-      {/* Hover / focus preview, right column (md+). One image per work,
+      {/* Hover / focus preview, right column (lg+; sized to clear the
+          longest title with its subtitles). One image per work,
           stacked; the active one is shown (data-on). Decorative. */}
       <div
         data-preview
         aria-hidden
-        className="pointer-events-none invisible absolute top-0 right-[calc(var(--board-gutter)+6vw)] hidden aspect-[3/4] w-[min(30vw,460px)] overflow-hidden bg-surface opacity-0 md:block"
+        className="pointer-events-none invisible absolute top-0 right-(--board-gutter) hidden aspect-[3/4] w-[22vw] overflow-hidden bg-surface opacity-0 lg:block xl:right-[calc(var(--board-gutter)+2vw)] xl:w-[28vw] 2xl:right-[calc(var(--board-gutter)+4vw)] 2xl:w-[min(30vw,460px)]"
         style={{ borderRadius: IMAGE_RADIUS }}
       >
         {works.map((work) => {
@@ -335,7 +344,7 @@ export function AllWorks({
               src={img}
               alt=""
               fill
-              sizes="(min-width: 768px) 30vw, 1px"
+              sizes="(min-width: 1024px) 30vw, 1px"
               className="object-cover opacity-0 transition-opacity duration-(--motion-fast) data-on:opacity-100 motion-reduce:transition-none"
             />
           ) : (

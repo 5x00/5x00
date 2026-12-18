@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ContactFooter } from "@/components/site/ContactFooter";
 import { BackButton } from "@/components/work/BackButton";
 import { OtherWorks } from "@/components/work/OtherWorks";
+import { RelatedWorks } from "@/components/work/RelatedWorks";
 import { WorkCredits } from "@/components/work/WorkCredits";
 import { WorkGallery } from "@/components/work/WorkGallery";
 import { WorkHeader } from "@/components/work/WorkHeader";
@@ -43,7 +44,8 @@ export async function generateMetadata({
 
 /**
  * Work page (plan §5): fixed [←] Back, grid header with cover, gallery
- * blocks, credits, other works (same type first) and the shared footer.
+ * blocks, credits, related works (picked in Studio), other works (same type
+ * first) and the shared footer.
  * Stays on the light board throughout.
  */
 export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
@@ -78,6 +80,7 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
       <WorkHeader work={work} />
       <WorkGallery blocks={work.gallery ?? []} />
       <WorkCredits credits={work.credits ?? []} />
+      <RelatedWorks works={work.related ?? []} />
       <OtherWorks works={others} />
       <ContactFooter settings={settings} />
     </main>

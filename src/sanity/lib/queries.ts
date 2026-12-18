@@ -28,6 +28,13 @@ const MEDIA_COUNTS = /* groq */ `
 
 const TYPE = /* groq */ `{ _id, title, "slug": slug.current }`;
 
+/** Tile on the work page (Related Works, Other Works). */
+const WORK_TILE = /* groq */ `{
+  _id, title, "slug": slug.current,
+  thumbnail ${IMAGE},
+  "types": workTypes[]->${TYPE}
+}`;
+
 const SITE_SETTINGS = /* groq */ `*[_id == "siteSettings"][0]{
   email, instagramUrl, linkedinUrl, showreelUrl, portfolioUrl, footerHeadline,
   seo { title, description, ogImage ${IMAGE} }
@@ -43,14 +50,17 @@ export const HOME_QUERY = defineQuery(`{
     profileFacts[]{ label, value },
     // R4: six selected works (the schema enforces it; slice for safety).
     selectedWorks[0...6]->{
-      _id, title, "slug": slug.current, clientRole,
+      _id, title, "slug": slug.current, kind,
       cardImage ${IMAGE},
       "primaryType": workTypes[0]->${TYPE},
       ${MEDIA_COUNTS}
     }
   },
-  "works": *[_type == "work" && defined(slug.current)] | order(orderRank){
-    _id, title, "slug": slug.current, clientRole,
+  // Grouped by primary category in filter order (Commercial, Spec, ...), then
+  // the manual (Studio drag) order inside each.
+  "works": *[_type == "work" && defined(slug.current)]
+    | order(coalesce(workTypes[0]->order, 999) asc, orderRank asc){
+    _id, title, "slug": slug.current, kind, year,
     thumbnail ${IMAGE},
     cardImage ${IMAGE},
     "types": workTypes[]->${TYPE}
@@ -64,7 +74,7 @@ export const HOME_QUERY = defineQuery(`{
 
 export const WORK_QUERY = defineQuery(`{
   "work": *[_type == "work" && slug.current == $slug][0]{
-    _id, title, "slug": slug.current, client, clientRole, year, role, summary,
+    _id, title, "slug": slug.current, client, clientRole, kind, year, role, summary,
     externalLink, isProduct,
     productLinks[defined(url)]{ _key, label, url },
     "types": workTypes[]->${TYPE},
@@ -76,14 +86,11 @@ export const WORK_QUERY = defineQuery(`{
       _type == "textBlock" => { body },
       _type == "pairBlock" => { items[] ${MEDIA} }
     },
-    credits[]{ label, value }
+    credits[]{ label, value },
+    "related": relatedWorks[defined(@->slug.current)]->${WORK_TILE}
   },
   "others": *[_type == "work" && slug.current != $slug
-    && defined(slug.current)] | order(orderRank){
-    _id, title, "slug": slug.current,
-    thumbnail ${IMAGE},
-    "types": workTypes[]->${TYPE}
-  },
+    && defined(slug.current)] | order(orderRank)${WORK_TILE},
   "settings": ${SITE_SETTINGS}
 }`);
 

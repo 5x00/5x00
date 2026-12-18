@@ -17,6 +17,7 @@ export function getHome() {
 /**
  * One work plus "other works": works sharing a type with it come first,
  * then the rest, each group in manual (Studio drag) order. Open decision #5.
+ * Works already shown as related are left out.
  */
 export async function getWork(slug: string) {
   const data = await sanityFetch<WorkPageData>({
@@ -29,10 +30,9 @@ export async function getWork(slug: string) {
   const typeIds = new Set(data.work.types.map((t) => t._id));
   const shares = (w: WorkPageData["others"][number]) =>
     w.types.some((t) => typeIds.has(t._id));
-  const others = [
-    ...data.others.filter(shares),
-    ...data.others.filter((w) => !shares(w)),
-  ];
+  const relatedIds = new Set(data.work.related?.map((w) => w._id));
+  const rest = data.others.filter((w) => !relatedIds.has(w._id));
+  const others = [...rest.filter(shares), ...rest.filter((w) => !shares(w))];
   return { ...data, others };
 }
 
