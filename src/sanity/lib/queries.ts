@@ -43,14 +43,14 @@ export const HOME_QUERY = defineQuery(`{
     profileFacts[]{ label, value },
     // R4: six selected works (the schema enforces it; slice for safety).
     selectedWorks[0...6]->{
-      _id, title, "slug": slug.current,
+      _id, title, "slug": slug.current, clientRole,
       cardImage ${IMAGE},
       "primaryType": workTypes[0]->${TYPE},
       ${MEDIA_COUNTS}
     }
   },
   "works": *[_type == "work" && defined(slug.current)] | order(orderRank){
-    _id, title, "slug": slug.current,
+    _id, title, "slug": slug.current, clientRole,
     thumbnail ${IMAGE},
     cardImage ${IMAGE},
     "types": workTypes[]->${TYPE}
@@ -65,7 +65,8 @@ export const HOME_QUERY = defineQuery(`{
 export const WORK_QUERY = defineQuery(`{
   "work": *[_type == "work" && slug.current == $slug][0]{
     _id, title, "slug": slug.current, client, clientRole, year, role, summary,
-    externalLink,
+    externalLink, isProduct,
+    productLinks[defined(url)]{ _key, label, url },
     "types": workTypes[]->${TYPE},
     cover ${MEDIA},
     gallery[]{

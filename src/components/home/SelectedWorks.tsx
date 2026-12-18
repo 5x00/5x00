@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { dur, ease } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
+import { isSpec, SpecTag } from "@/components/ui/SpecTag";
 import type { SelectedWork } from "@/sanity/lib/types";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -253,7 +254,12 @@ export function SelectedWorks({ works }: { works: SelectedWork[] }) {
                   </div>
                   <div className="flex flex-col items-center gap-1 pt-3 text-center transition-transform duration-(--motion-base) ease-expo-out group-hover:-translate-y-1 group-focus-visible:-translate-y-1 motion-reduce:transition-none">
                     <h3 className="font-medium">{work.title}</h3>
+                    {/* The tag shares the meta line, so every card keeps
+                        the same height and the images stay aligned. */}
                     <p className="text-ink-muted">
+                      {isSpec(work.clientRole) && (
+                        <SpecTag className="mr-[0.6em]" />
+                      )}
                       {[mediaCount(work), work.primaryType?.title]
                         .filter(Boolean)
                         .join(" · ")}

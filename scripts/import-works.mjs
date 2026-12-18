@@ -139,12 +139,16 @@ const credits = (obj) =>
 const VERT3 = { cw: 640, ch: 1138 };
 
 // ---------------------------------------------------------------- works
+/**
+ * Work types, in filter order. `id` is the document id suffix
+ * (seed-workType-<id>) that works reference in `types`; it predates the
+ * renamed titles and slugs, so it is kept to avoid re-pointing every work.
+ */
 const TYPES = [
-  { slug: "film", title: "Film & Motion" },
-  { slug: "cg-ai", title: "CG+AI Pipelines" },
-  { slug: "brand", title: "Brand Visual Systems" },
-  { slug: "pipeline", title: "Tools / Systems" },
-  { slug: "exploration", title: "Explorations" },
+  { id: "film", slug: "image-motion", title: "Image & Motion" },
+  { id: "cg-ai", slug: "agents-pipelines", title: "Agents / Pipelines" },
+  { id: "pipeline", slug: "pipeline", title: "Tools / Systems" },
+  { id: "exploration", slug: "lab", title: "Lab" },
 ];
 
 const MARKETS = [
@@ -520,7 +524,7 @@ const WORKS = [
     title: "Brand Visual Systems for Web3",
     client: "Pony.",
     year: 2024,
-    types: ["brand"],
+    types: ["film"],
     role: "Direction and production of brand visuals, motion and 3D",
     summary:
       "At Pony., a London branding agency, I met with Web3 and tech clients to understand their vision and translate it into visual systems. Working alongside the brand team to keep everything on brand, I then directed and produced the brand visuals, motion design, 3D icon systems and launch films for websites, launches and marketing.",
@@ -797,7 +801,7 @@ async function main() {
   const tx = client.transaction();
   TYPES.forEach((t, order) =>
     put({
-      _id: `seed-workType-${t.slug}`,
+      _id: `seed-workType-${t.id}`,
       _type: "workType",
       title: t.title,
       slug: { _type: "slug", current: t.slug },

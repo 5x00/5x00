@@ -65,7 +65,7 @@ export const work = defineType({
       name: "clientRole",
       title: "Client, agency or spec",
       description:
-        "Whether the name below is the client or the agency you worked through. The work page labels it to match. Spec: an uncommissioned spec ad, so the work page shows no client.",
+        "Whether the name below is the client or the agency you worked through. The work page labels it to match. Spec: an uncommissioned spec ad: no client is shown, and the work gets a [ Spec Ad ] tag in the lists and on its page (so leave it out of the title).",
       type: "string",
       group: "info",
       initialValue: "client",
@@ -122,6 +122,45 @@ export const work = defineType({
       title: "External link",
       type: "url",
       group: "info",
+    }),
+    defineField({
+      name: "isProduct",
+      title: "Product",
+      description:
+        "A product you can use (an app, a tool, a repo). The work page shows its links below.",
+      type: "boolean",
+      group: "info",
+      initialValue: false,
+    }),
+    defineField({
+      name: "productLinks",
+      title: "Product links",
+      description:
+        'Shown on the work page, in this order. For example "View product" or "GitHub".',
+      type: "array",
+      group: "info",
+      hidden: ({ document }) => !document?.isProduct,
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "productLink",
+          fields: [
+            defineField({
+              name: "label",
+              type: "string",
+              initialValue: "View product",
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "url",
+              title: "URL",
+              type: "url",
+              validation: (rule) => rule.required(),
+            }),
+          ],
+          preview: { select: { title: "label", subtitle: "url" } },
+        }),
+      ],
     }),
     defineField({
       name: "thumbnail",

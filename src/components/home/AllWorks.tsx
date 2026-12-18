@@ -8,6 +8,7 @@ import { Flip, gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { IMAGE_RADIUS } from "@/lib/board";
 import { dur, ease } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
+import { isSpec, SpecTag } from "@/components/ui/SpecTag";
 import type { WorkListItem, WorkTypeRef } from "@/sanity/lib/types";
 
 type Props = { works: WorkListItem[]; workTypes: WorkTypeRef[] };
@@ -29,7 +30,7 @@ export function AllWorksFiltered(props: Props) {
  * All Works list (plan §4.5, ref-list; revised 3.2 review: names in the
  * Black weight, hover = subtle scale instead of the widen).
  *
- * - Filter bar: `[ All ]  CG+AI  Film …`, state in `?type=` (pushState, so
+ * - Filter bar: `[ All ]  Image & Motion  Lab …`, state in `?type=` (pushState, so
  *   links can be shared and Back steps through filters).
  * - Every row stays in the DOM; filtering toggles `display`, so GSAP Flip can
  *   fade leavers out, slide stayers, and fade new rows up (≤ dur.base).
@@ -55,9 +56,9 @@ export function AllWorks({
     : works;
 
   useGSAP(
-    () => {
+    (context) => {
       const section = root.current;
-      if (!section) return;
+      if (!section || !context) return;
       const rows = Array.from(
         section.querySelectorAll<HTMLElement>("[data-work-row]"),
       );
@@ -88,36 +89,55 @@ export function AllWorks({
       const state = Flip.getState(rows, { props: "opacity" });
       apply();
       const to = list?.offsetHeight ?? 0;
-      if (list) {
-        gsap.fromTo(
-          list,
-          { height: Math.max(from, to) },
-          {
-            height: to,
-            duration: dur.base,
-            ease: ease.out,
-            onComplete: () => {
-              gsap.set(list, { clearProps: "height" });
-              // The page got shorter or taller: move every trigger below.
-              ScrollTrigger.refresh();
+
+      // Not recorded in the context: reverting it (on hide, when you open a
+      // work, and on the next filter change) would revert every tween inside
+      // the finished Flip, which puts the rows back to Flip's absolute
+      // starting positions. The list then collapses under the footer. The
+      // cleanup below finishes them instead.
+      let height: gsap.core.Tween | undefined;
+      let flip: gsap.core.Timeline | undefined;
+      context.ignore(() => {
+        if (list) {
+          height = gsap.fromTo(
+            list,
+            { height: Math.max(from, to) },
+            {
+              height: to,
+              duration: dur.base,
+              ease: ease.out,
+              onComplete: () => {
+                gsap.set(list, { clearProps: "height" });
+                // The page got shorter or taller: move every trigger below.
+                ScrollTrigger.refresh();
+              },
             },
-          },
-        );
-      }
-      Flip.from(state, {
-        duration: dur.base,
-        ease: ease.out,
-        absolute: true,
-        onEnter: (els) =>
-          gsap.fromTo(
-            els,
-            { opacity: 0, yPercent: 30 },
-            { opacity: 1, yPercent: 0, duration: dur.base, ease: ease.out },
-          ),
-        onLeave: (els) =>
-          gsap.to(els, { opacity: 0, duration: dur.fast, ease: ease.out }),
-        // The list height tween above refreshes ScrollTrigger when done.
+          );
+        }
+        // onEnter / onLeave tweens are returned, so Flip nests them in its
+        // timeline and finishing the timeline finishes them too.
+        flip = Flip.from(state, {
+          duration: dur.base,
+          ease: ease.out,
+          absolute: true,
+          onEnter: (els) =>
+            gsap.fromTo(
+              els,
+              { opacity: 0, yPercent: 30 },
+              { opacity: 1, yPercent: 0, duration: dur.base, ease: ease.out },
+            ),
+          onLeave: (els) =>
+            gsap.to(els, { opacity: 0, duration: dur.fast, ease: ease.out }),
+          // The list height tween above refreshes ScrollTrigger when done.
+        });
       });
+
+      return () => {
+        // Jump to the end state (Flip clears its inline styles there).
+        flip?.progress(1);
+        height?.kill();
+        if (list) list.style.height = "";
+      };
     },
     { scope: root, dependencies: [active] },
   );
@@ -207,7 +227,12 @@ export function AllWorks({
       ref={root}
       id="all-works"
       aria-labelledby="all-works-title"
-      className="relative overflow-x-clip pt-[16svh] pb-[20svh] text-label text-ink"
+      // min-h-svh: a filter with one or two works must not shorten the
+      // page so far that the footer reaches the viewport middle, which ends
+      // the ThemeZone (dark) and flips the page light. While the filters are
+      // on screen the section's top is above 16svh, so one screen of height
+      // always covers the middle.
+      className="relative min-h-svh overflow-x-clip pt-[16svh] pb-[20svh] text-label text-ink"
     >
       {/* Label row on the board's columns: heading, then the filters. */}
       <div className="grid gap-y-2 lg:grid-cols-[30fr_70fr]">
@@ -282,6 +307,11 @@ export function AllWorks({
               </span>
               <span className="min-w-0 origin-left transition-transform duration-(--motion-base) ease-expo-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] group-focus-visible:underline motion-reduce:transition-none">
                 {work.title}
+                {/* Inside the title so it scales with it; tops of the
+                    capitals level with the title's. */}
+                {isSpec(work.clientRole) && (
+                  <SpecTag capAlign className="ml-[0.15em]" />
+                )}
               </span>
             </Link>
           </li>

@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { gsap, SplitText, useGSAP } from "@/lib/gsap";
 import { dur, ease, intro, stagger } from "@/lib/motion";
 import { prefersReducedMotion } from "@/lib/reduced-motion";
+import { isSpec, SpecTag } from "@/components/ui/SpecTag";
 import type { WorkPageData } from "@/sanity/lib/types";
 import { Media } from "./Media";
 
@@ -97,18 +98,30 @@ export function WorkHeader({ work }: { work: Work }) {
     { label: "Role", value: work.role },
   ].filter((m) => m.value);
 
+  // Product links only count while the work is marked as a product.
+  const productLinks = work.isProduct ? (work.productLinks ?? []) : [];
+
   return (
     <header
       ref={root}
       data-work-intro="pending"
       className="px-(--board-gutter) pt-(--board-label-h) text-label text-ink"
     >
-      <h1
-        data-work-title
-        className="font-display text-hero-sm text-ink-strong md:text-hero"
-      >
-        {work.title}
-      </h1>
+      {/* The spec tag sits top-right of the title, outside the h1 so the
+          title's SplitText never splits it; it comes in with the meta. */}
+      <div className="flex items-start gap-3 md:gap-5">
+        <h1
+          data-work-title
+          className="min-w-0 font-display text-hero-sm text-ink-strong md:text-hero"
+        >
+          {work.title}
+        </h1>
+        {isSpec(work.clientRole) && (
+          <span data-work-meta className="mt-[0.6em] shrink-0">
+            <SpecTag />
+          </span>
+        )}
+      </div>
 
       <div className="mt-[8svh] grid grid-cols-2 gap-x-(--board-gutter) gap-y-6 lg:grid-cols-[15fr_15fr_18.5fr_18.5fr_33fr]">
         {meta.map(({ label, value }) => (
@@ -117,7 +130,7 @@ export function WorkHeader({ work }: { work: Work }) {
             <dd className="mt-1 font-medium text-ink-strong">{value}</dd>
           </dl>
         ))}
-        {(work.summary || work.externalLink) && (
+        {(work.summary || work.externalLink || productLinks.length > 0) && (
           <div
             data-work-meta
             className="col-span-2 lg:col-span-1 lg:col-start-5"
@@ -127,15 +140,23 @@ export function WorkHeader({ work }: { work: Work }) {
                 {work.summary}
               </p>
             )}
-            {work.externalLink && (
-              <a
-                href={work.externalLink}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 inline-block font-bold underline-offset-4 hover:underline focus-visible:underline"
-              >
-                Visit project [→]
-              </a>
+            {(work.externalLink || productLinks.length > 0) && (
+              <ul className="mt-3 flex flex-wrap gap-x-6 font-bold">
+                {productLinks.map((link) => (
+                  <li key={link._key}>
+                    <ExternalLink href={link.url}>
+                      {link.label || "View product"} [↗]
+                    </ExternalLink>
+                  </li>
+                ))}
+                {work.externalLink && (
+                  <li>
+                    <ExternalLink href={work.externalLink}>
+                      Visit project [→]
+                    </ExternalLink>
+                  </li>
+                )}
+              </ul>
             )}
           </div>
         )}
@@ -161,5 +182,24 @@ export function WorkHeader({ work }: { work: Work }) {
         </div>
       )}
     </header>
+  );
+}
+
+function ExternalLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex min-h-6 items-center underline-offset-4 hover:underline focus-visible:underline"
+    >
+      {children}
+    </a>
   );
 }

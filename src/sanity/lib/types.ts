@@ -29,6 +29,11 @@ export type Media = {
 
 export type LabelValue = { label: string; value: string };
 
+/** Labels the client on the work page; "spec" also gets the [ Spec Ad ] tag. */
+export type ClientRole = "client" | "agency" | "spec";
+
+export type ProductLink = { _key: string; label?: string; url: string };
+
 export type SiteSettings = {
   email: string;
   instagramUrl?: string;
@@ -43,6 +48,8 @@ export type WorkListItem = {
   _id: string;
   title: string;
   slug: string;
+  /** Home query only (the [ Spec Ad ] tag). */
+  clientRole?: ClientRole | null;
   thumbnail: SanityImage;
   /** 3:4 card, for the All Works hover preview (home query only). */
   cardImage?: SanityImage;
@@ -53,6 +60,7 @@ export type SelectedWork = {
   _id: string;
   title: string;
   slug: string;
+  clientRole?: ClientRole | null;
   cardImage: SanityImage;
   primaryType: WorkTypeRef | null;
   imageCount: number;
@@ -105,11 +113,13 @@ export type WorkPageData = {
     slug: string;
     client?: string;
     /** Labels `client` on the work page; default "client". */
-    clientRole?: "client" | "agency" | "spec";
+    clientRole?: ClientRole | null;
     year?: number;
     role?: string;
     summary?: string;
     externalLink?: string;
+    isProduct?: boolean | null;
+    productLinks?: ProductLink[] | null;
     types: WorkTypeRef[];
     cover: Media;
     gallery?: GalleryBlock[];
