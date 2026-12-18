@@ -622,7 +622,47 @@ const WORKS = [
   },
 ];
 
-/** Selected Works on the home page (exactly 6), in this order. */
+// ------------------------------------------- Studio renames and merges
+/**
+ * Works renamed in Studio (Dec 2026): old slug -> new slug, title, types.
+ * The old slug stays the document id (work-<old slug>), so a re-run finds
+ * the existing documents. Old URLs redirect (next.config.ts MOVED_WORKS).
+ */
+const RENAMED = {
+  "agoda-migratory-birds": ["migration-on-budget-agoda", "Migration On Budget - Agoda", ["film", "exploration"]],
+  "american-tourister-haul": ["the-haul-american-tourister", "The Haul - American Tourister", ["film", "exploration"]],
+  "costa-coffee-ksa": ["marketing-film-for-costa-coffee-ksa", "Marketing Film for Costa Coffee KSA", ["film"]],
+  "cybersecurity-pilot": ["edutech-pilot-for-alm", "EduTech Pilot for ALM", ["film"]],
+  "omega-speedmaster": ["speedrun-omega", "Speedrun - Omega", ["film", "exploration"]],
+  "skoda-visuals": ["launch-visuals-for-skoda", "Launch Visuals for Skoda", ["film"]],
+  "kludi-concepts": ["campaign-visuals-for-kludi", "Campaign Visuals for Kludi", ["film"]],
+  "pony-brand-visual-systems": ["visual-systems-for-web3-brands", "Visual Systems for Web3 Brands", ["film"]],
+  "toyota-hilux": ["backplates-assets-for-toyota", "Backplates & Assets for Toyota", ["film"]],
+  "narrative-driven-exploration": ["explorations-2026", "Explorations - 2026", ["film", "exploration"]],
+};
+/** Merged in Studio: this work's gallery is appended to the other's, and it is not created on its own. */
+const MERGED = {
+  "toyota-glanza": "toyota-hilux",
+  "cg-motion-explorations": "narrative-driven-exploration",
+};
+/** Made spec in Studio. */
+const SPEC = new Set(["omega-speedmaster"]);
+
+const FINAL_WORKS = WORKS.filter((w) => !MERGED[w.slug]).map((w) => {
+  const [slug, title, types] = RENAMED[w.slug] ?? [w.slug, w.title, w.types];
+  const merged = WORKS.filter((m) => MERGED[m.slug] === w.slug);
+  return {
+    ...w,
+    id: w.slug,
+    slug,
+    title,
+    types,
+    ...(SPEC.has(w.slug) && { clientRole: "spec" }),
+    gallery: [...w.gallery, ...merged.flatMap((m) => m.gallery)],
+  };
+});
+
+/** Selected Works on the home page (exactly 6), in this order (document ids: work-<id>). */
 const SELECTED = [
   "agoda-migratory-birds",
   "american-tourister-haul",
@@ -664,7 +704,7 @@ function buildWork(w, i) {
   const [cardSrc, cardAlt, hx, hy] = w.card;
   const cardSpec = isSpec(cardSrc) ? cardSrc : image(cardSrc);
   return {
-    _id: `work-${w.slug}`,
+    _id: `work-${w.id ?? w.slug}`,
     _type: "work",
     orderRank: rank(i),
     title: w.title,
@@ -721,7 +761,7 @@ async function pool(items, size, fn) {
 
 // ---------------------------------------------------------------- run
 async function main() {
-  const works = WORKS.map(buildWork);
+  const works = FINAL_WORKS.map(buildWork);
   const trail = TRAIL.map(([src, alt]) =>
     member(altImage(isSpec(src) ? src : image(src), alt)),
   );
