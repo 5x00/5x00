@@ -16,14 +16,21 @@ const RESIZE_DEBOUNCE_MS = 200;
 const NUDGE = { delayMs: 2000, power: 0.25 } as const;
 
 /**
+ * Touch and pen pick a letter up by press-and-hold, so a swipe over the
+ * statement still scrolls the page: hold still (within slopPx) for holdMs.
+ */
+const HOLD = { holdMs: 350, slopPx: 10 } as const;
+
+/**
  * Carrom letters (plan §4.3). Rendered in an empty lander cell, where it
  * shows the "[↺] Reset" label once a letter has moved; the physics itself
- * runs on the headline's [data-char] spans inside #lander.
+ * runs on the statement's [data-glyph] spans (the whole text) inside #lander.
  *
- * Slingshot: press a letter, drag back, release. The aim line points the
- * opposite way to the drag; a pull under PHYS.cancelPx is just a click.
- * Hover the sentence for 2s and one letter gets a small flick (NUDGE).
- * Matter.js is imported only after the intro finishes. Reduced motion: off.
+ * Slingshot: press a letter (mouse) or press and hold it (touch, HOLD), drag
+ * back, release. The aim line points the opposite way to the drag; a pull
+ * under PHYS.cancelPx is just a click. Hover the statement for 2s and one
+ * letter gets a small flick (NUDGE). Matter.js is imported only after the
+ * intro finishes. Reduced motion: off.
  */
 export function CarromLetters() {
   const [moved, setMoved] = useState(false);
@@ -45,7 +52,7 @@ export function CarromLetters() {
       const { default: Matter } = await import("matter-js");
       if (disposed) return;
       const chars = Array.from(
-        lander.querySelectorAll<HTMLElement>("[data-char]"),
+        lander.querySelectorAll<HTMLElement>("[data-glyph]"),
       );
       // Lander images that are actually shown at this breakpoint.
       const images = Array.from(
@@ -100,22 +107,28 @@ export function CarromLetters() {
         }
       };
 
-      const onDown = (e: PointerEvent) => {
-        const w = world.current;
-        if (!w || w.isResetting || drag) return;
-        const el = (e.target as Element | null)?.closest("[data-char]");
-        const glyph = w.glyphFor(el ?? null);
-        if (!el || !glyph) return;
+      const begin = (
+        w: CarromWorld,
+        el: HTMLElement,
+        glyph: NonNullable<ReturnType<CarromWorld["glyphFor"]>>,
+        pointerId: number,
+        x: number,
+        y: number,
+      ) => {
         cancelNudge();
-        e.preventDefault();
-        (el as HTMLElement).setPointerCapture(e.pointerId);
+        try {
+          el.setPointerCapture(pointerId);
+        } catch {
+          // The pointer is already gone: nothing to drag.
+          return;
+        }
         w.grab(glyph);
         const box = lander.getBoundingClientRect();
         drag = {
           glyph,
-          pointerId: e.pointerId,
-          startX: e.clientX,
-          startY: e.clientY,
+          pointerId,
+          startX: x,
+          startY: y,
           originX: box.left + glyph.body.position.x,
           originY: box.top + glyph.body.position.y,
           pullX: 0,
@@ -124,7 +137,73 @@ export function CarromLetters() {
         document.documentElement.dataset.carromDrag = "";
       };
 
+      // Touch / pen press waiting for HOLD.holdMs before it picks a letter up.
+      let hold: {
+        pointerId: number;
+        x0: number;
+        y0: number;
+        x: number;
+        y: number;
+        timer: ReturnType<typeof setTimeout>;
+      } | null = null;
+
+      const cancelHold = () => {
+        if (hold) clearTimeout(hold.timer);
+        hold = null;
+      };
+
+      const onDown = (e: PointerEvent) => {
+        const w = world.current;
+        if (!w || w.isResetting || drag || hold || e.button !== 0) return;
+        const el = (e.target as Element | null)?.closest<HTMLElement>(
+          "[data-glyph]",
+        );
+        const glyph = w.glyphFor(el ?? null);
+        if (!el || !glyph) return;
+
+        if (e.pointerType === "mouse") {
+          e.preventDefault();
+          begin(w, el, glyph, e.pointerId, e.clientX, e.clientY);
+          return;
+        }
+
+        // Touch: leave the press alone (it may become a scroll) until held.
+        const { pointerId } = e;
+        hold = {
+          pointerId,
+          x0: e.clientX,
+          y0: e.clientY,
+          x: e.clientX,
+          y: e.clientY,
+          timer: setTimeout(() => {
+            const h = hold;
+            hold = null;
+            const now = world.current;
+            if (!h || !now || now !== w || now.isResetting || drag) return;
+            begin(now, el, glyph, pointerId, h.x, h.y);
+          }, HOLD.holdMs),
+        };
+      };
+
+      // Once a touch has picked a letter up, its moves drag the letter
+      // instead of scrolling the page (touch-action is left on auto).
+      const onTouchMove = (e: TouchEvent) => {
+        if (drag && e.cancelable) e.preventDefault();
+      };
+
+      // Long-press menus / selection callouts while holding or dragging.
+      const onContextMenu = (e: Event) => {
+        if (hold || drag) e.preventDefault();
+      };
+
       const onMove = (e: PointerEvent) => {
+        if (hold && e.pointerId === hold.pointerId) {
+          hold.x = e.clientX;
+          hold.y = e.clientY;
+          if (Math.hypot(e.clientX - hold.x0, e.clientY - hold.y0) > HOLD.slopPx)
+            cancelHold(); // a swipe: let it scroll
+          return;
+        }
         const w = world.current;
         if (!drag || !w || e.pointerId !== drag.pointerId) return;
         // Pull = opposite of the drag, clamped.
@@ -168,7 +247,7 @@ export function CarromLetters() {
         const box = lander.getBoundingClientRect();
         const under = document
           .elementFromPoint(cursor.x, cursor.y)
-          ?.closest("[data-char]");
+          ?.closest("[data-glyph]");
         const glyph =
           w.glyphFor(under ?? null) ??
           w.nearestGlyph(cursor.x - box.left, cursor.y - box.top);
@@ -207,7 +286,9 @@ export function CarromLetters() {
       const onHover = (e: PointerEvent) => {
         if (e.pointerType !== "mouse" || drag) return;
         cursor = { x: e.clientX, y: e.clientY };
-        const over = !!(e.target as Element | null)?.closest?.("[data-lead]");
+        const over = !!(e.target as Element | null)?.closest?.(
+          "[data-statement] [data-text]",
+        );
         if (!over) {
           cancelNudge();
           nudged = false;
@@ -223,6 +304,10 @@ export function CarromLetters() {
       };
 
       const onUp = (e: PointerEvent) => {
+        if (hold && e.pointerId === hold.pointerId) {
+          cancelHold(); // a tap or a scroll, not a hold
+          return;
+        }
         const w = world.current;
         if (!drag || !w || e.pointerId !== drag.pointerId) return;
         const { glyph, pullX, pullY } = drag;
@@ -242,9 +327,14 @@ export function CarromLetters() {
       lander.addEventListener("pointercancel", onUp);
       lander.addEventListener("pointermove", onHover, { passive: true });
       lander.addEventListener("pointerleave", onLeave);
+      lander.addEventListener("touchmove", onTouchMove, { passive: false });
+      lander.addEventListener("contextmenu", onContextMenu);
       teardown.push(() => {
         lander.removeEventListener("pointermove", onHover);
         lander.removeEventListener("pointerleave", onLeave);
+        lander.removeEventListener("touchmove", onTouchMove);
+        lander.removeEventListener("contextmenu", onContextMenu);
+        cancelHold();
         cancelNudge();
         clearTimeout(releaseTimer);
         lander.removeEventListener("pointerdown", onDown);

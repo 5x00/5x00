@@ -33,16 +33,21 @@ type Glyph = {
   x0: number;
   y0: number;
   scale: number;
+  /** Has data-moving (its own compositor layer) while awake or held. */
+  moving: boolean;
 };
 
 /**
  * Carrom board for the headline glyphs: zero gravity, frictionless pucks
  * that glide and settle. Bodies are rectangles from each glyph's measured
  * box; the DOM spans follow their bodies via transform (no canvas). The
- * engine only steps while something is awake, so an idle page costs nothing.
+ * engine only steps while something is awake, so an idle page costs nothing,
+ * and each frame writes only the awake letters, so the cost follows how many
+ * letters move, not how many there are (the whole statement is glyphs).
  */
 export class CarromWorld {
   readonly glyphs: Glyph[] = [];
+  private byEl = new Map<Element, Glyph>();
   readonly width: number;
   readonly height: number;
   private engine: MatterNS.Engine;
@@ -86,7 +91,9 @@ export class CarromWorld {
       );
       // Start asleep: nothing ticks until the first shot wakes a letter.
       M.Sleeping.set(body, true);
-      this.glyphs.push({ el, body, x0, y0, scale: 1 });
+      const glyph = { el, body, x0, y0, scale: 1, moving: false };
+      this.glyphs.push(glyph);
+      this.byEl.set(el, glyph);
     }
 
     // Lander images are static colliders (open decision #3), unless one
@@ -142,7 +149,7 @@ export class CarromWorld {
   }
 
   glyphFor(el: Element | null): Glyph | undefined {
-    return this.glyphs.find((g) => g.el === el);
+    return el ? this.byEl.get(el) : undefined;
   }
 
   /** Letter whose body is closest to (x, y), in board coords. */
@@ -173,12 +180,15 @@ export class CarromWorld {
     this.M.Body.setVelocity(g.body, { x: 0, y: 0 });
     this.M.Body.setAngularVelocity(g.body, 0);
     g.scale = PHYS.grabScale;
+    this.setMoving(g, true);
     this.syncOne(g);
   }
 
   release(g: Glyph) {
     g.scale = 1;
     this.syncOne(g);
+    // Not shot (a click): drop its layer. A shot keeps it until it sleeps.
+    if (g.body.isSleeping) this.setMoving(g, false);
   }
 
   /** Launch along (dx, dy) with power 0–1. */
@@ -187,6 +197,7 @@ export class CarromWorld {
     const speed = PHYS.maxSpeed * Math.pow(power, PHYS.curve);
     const { Body, Sleeping } = this.M;
     Sleeping.set(g.body, false);
+    this.setMoving(g, true);
     Body.setVelocity(g.body, { x: (dx / len) * speed, y: (dy / len) * speed });
     Body.setAngularVelocity(g.body, (Math.random() - 0.5) * 0.06);
     this.start();
@@ -202,13 +213,17 @@ export class CarromWorld {
   resetAnimated(onDone?: () => void) {
     this.stop();
     this.resetting = true;
-    const from = this.glyphs.map((g) => ({
-      g,
-      dx: g.body.position.x - g.x0,
-      dy: g.body.position.y - g.y0,
-      // Shortest way back: no multi-turn unwinding.
-      a: Math.atan2(Math.sin(g.body.angle), Math.cos(g.body.angle)),
-    }));
+    // Only displaced letters tween (and get a layer for it).
+    const from = this.glyphs
+      .map((g) => ({
+        g,
+        dx: g.body.position.x - g.x0,
+        dy: g.body.position.y - g.y0,
+        // Shortest way back: no multi-turn unwinding.
+        a: Math.atan2(Math.sin(g.body.angle), Math.cos(g.body.angle)),
+      }))
+      .filter(({ dx, dy, a }) => dx || dy || a);
+    for (const { g } of from) this.setMoving(g, true);
     const p = { t: 0 };
     gsap.to(p, {
       t: 1,
@@ -246,7 +261,15 @@ export class CarromWorld {
       this.M.Sleeping.set(g.body, true);
       g.scale = 1;
       g.el.style.transform = "";
+      this.setMoving(g, false);
     }
+  }
+
+  private setMoving(g: Glyph, on: boolean) {
+    if (g.moving === on) return;
+    g.moving = on;
+    if (on) g.el.dataset.moving = "";
+    else delete g.el.dataset.moving;
   }
 
   private anyAwake() {
@@ -278,14 +301,28 @@ export class CarromWorld {
     if (steps === PHYS.maxStepsPerFrame) this.acc = 0;
 
     this.contain();
-    for (const g of this.glyphs) this.syncOne(g);
-    if (!this.anyAwake()) this.stop();
+    // Write only letters that moved this frame: awake ones, plus a last
+    // write for each that just fell asleep (then its layer is dropped,
+    // unless it is held).
+    let awake = false;
+    for (const g of this.glyphs) {
+      if (!g.body.isSleeping) {
+        awake = true;
+        this.setMoving(g, true);
+        this.syncOne(g);
+      } else if (g.moving && g.scale === 1) {
+        this.syncOne(g);
+        this.setMoving(g, false);
+      }
+    }
+    if (!awake) this.stop();
   };
 
   /** Safety net on top of the walls: no letter ever leaves the lander. */
   private contain() {
     const { Body } = this.M;
     for (const { body } of this.glyphs) {
+      if (body.isSleeping) continue;
       const { x, y } = body.position;
       const cx = Math.min(Math.max(x, 0), this.width);
       const cy = Math.min(Math.max(y, 0), this.height);

@@ -34,7 +34,7 @@ const TRAIL = {
  * by element, the statement by its line boxes (so the space beside its last
  * line still counts as empty), padded by LINE_PAD px.
  */
-const TEXT = "p:not([data-statement]), h1, a, button, li, [data-char]";
+const TEXT = "p:not([data-statement]), h1, a, button, li, [data-glyph]";
 const LINE_PAD = 10;
 
 /**

@@ -151,12 +151,17 @@ body {
   }
 }
 
-/* Carrom letters (2.3): grabbable once the physics is live. touch-action
-   is off only on the letters, so touch-scrolling the rest of the lander works. */
-#lander[data-carrom="on"] [data-char] {
+/* Carrom letters (2.3): every statement glyph is grabbable once the physics
+   is live. Touch keeps scrolling (touch-action stays auto): a letter is
+   picked up by press-and-hold, which then blocks the scroll from JS. Only
+   letters that are moving or held get their own layer (data-moving). */
+#lander[data-carrom="on"] [data-glyph] {
   cursor: grab;
-  touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#lander[data-carrom="on"] [data-glyph][data-moving] {
   will-change: transform;
 }
 html[data-carrom-drag],
