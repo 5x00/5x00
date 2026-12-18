@@ -84,7 +84,6 @@ export type HomeData = {
     selectedWorks: SelectedWork[];
   } | null;
   works: WorkListItem[];
-  workTypes: WorkTypeRef[];
   settings: SiteSettings;
 };
 

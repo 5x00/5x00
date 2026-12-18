@@ -150,6 +150,7 @@ const TYPES = [
   { id: "cg-ai", slug: "agents-pipelines", title: "Agents / Pipelines" },
   { id: "pipeline", slug: "pipeline", title: "Tools / Systems" },
   { id: "exploration", slug: "lab", title: "Lab" },
+  { id: "personal", slug: "personal", title: "Personal" },
 ];
 
 const MARKETS = [
@@ -630,16 +631,16 @@ const WORKS = [
  * the existing documents. Old URLs redirect (next.config.ts MOVED_WORKS).
  */
 const RENAMED = {
-  "agoda-migratory-birds": ["migration-on-budget-agoda", "Migration On Budget - Agoda", ["spec", "exploration"]],
-  "american-tourister-haul": ["the-haul-american-tourister", "The Haul - American Tourister", ["spec", "exploration"]],
+  "agoda-migratory-birds": ["migration-on-budget-agoda", "Migration On Budget - Agoda", ["spec"]],
+  "american-tourister-haul": ["the-haul-american-tourister", "The Haul - American Tourister", ["spec"]],
   "costa-coffee-ksa": ["marketing-film-for-costa-coffee-ksa", "Costa Coffee", ["film"]],
   "cybersecurity-pilot": ["edutech-pilot-for-alm", "ALM", ["film"]],
-  "omega-speedmaster": ["speedrun-omega", "Speedrun - Omega", ["spec", "exploration"]],
+  "omega-speedmaster": ["speedrun-omega", "Speedrun - Omega", ["spec"]],
   "skoda-visuals": ["launch-visuals-for-skoda", "Skoda", ["film"]],
   "kludi-concepts": ["campaign-visuals-for-kludi", "Kludi", ["film"]],
   "pony-brand-visual-systems": ["visual-systems-for-web3-brands", "Pony.", ["film"]],
   "toyota-hilux": ["backplates-assets-for-toyota", "Toyota", ["film"]],
-  "narrative-driven-exploration": ["explorations-2026", "Personal Works", ["exploration"]],
+  "narrative-driven-exploration": ["explorations-2026", "Personal Works", ["personal"]],
 };
 /** Merged in Studio: this work's gallery is appended to the other's, and it is not created on its own. */
 const MERGED = {

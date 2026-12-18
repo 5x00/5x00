@@ -5,12 +5,11 @@
  * from "gsap/*" directly, so the plugins are registered exactly once.
  */
 import { gsap } from "gsap";
-import { Flip } from "gsap/Flip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger, Flip, SplitText);
+gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
 
 // A refresh briefly un-pins pinned sections, which drops keyboard focus
 // inside them (5.1: tabbing through Selected Works lost focus when a card
@@ -32,4 +31,4 @@ if (typeof window !== "undefined") {
   });
 }
 
-export { gsap, Flip, ScrollTrigger, SplitText, useGSAP };
+export { gsap, ScrollTrigger, SplitText, useGSAP };

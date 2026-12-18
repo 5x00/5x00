@@ -89,6 +89,10 @@ Where these conflict with the plan, **these win**.
 - The `[ Spec Ad ]` tag is gone. All Works titles end in `(type of work)`, grey, smaller than the title and centred on it, with the year smaller still at its top right (no brackets).
 - Commercial works are titled with the brand name only.
 
+### R10 — 2026-12-19: All Works filters follow the scroll
+- No visible "All works" label and no All filter. The categories sit centred, stick to the top, and cycle as their works scroll past; clicking one scrolls to its works.
+- Spec and personal works are out of Lab, which is kept for other projects. Personal Works has its own Personal category.
+
 ---
 
 ## Phase 1 — Foundation

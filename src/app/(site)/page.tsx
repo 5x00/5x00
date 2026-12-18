@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { ContactFooter } from "@/components/site/ContactFooter";
-import { AllWorks, AllWorksFiltered } from "@/components/home/AllWorks";
+import { AllWorks } from "@/components/home/AllWorks";
 import { IntroSequence } from "@/components/home/IntroSequence";
 import { Lander } from "@/components/home/Lander";
 import { SelectedWorks } from "@/components/home/SelectedWorks";
@@ -37,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const TRAIL_PX = 720;
 
 export default async function Home() {
-  const { home, works, workTypes, settings } = await getHome();
+  const { home, works, settings } = await getHome();
 
   if (!home) {
     return (
@@ -89,10 +88,7 @@ export default async function Home() {
           light for the footer (3.3). */}
       <ThemeZone>
         <SelectedWorks works={home.selectedWorks ?? []} />
-        {/* ?type= is read on the client; the prerendered HTML is the full list. */}
-        <Suspense fallback={<AllWorks works={works} workTypes={workTypes} />}>
-          <AllWorksFiltered works={works} workTypes={workTypes} />
-        </Suspense>
+        <AllWorks works={works} />
       </ThemeZone>
       {/* Outside the ThemeZone: back to the light board (plan §2.3). */}
       <ContactFooter

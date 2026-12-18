@@ -113,7 +113,7 @@ export const work = defineType({
       name: "workTypes",
       title: "Categories",
       description:
-        "The All Works filters. The first one is the primary category and sets where the work sits in the list (Commercial, then Spec, then the rest).",
+        "The first one is the primary category: it sets which group the work sits in on the All Works list (Commercial, then Spec, then the rest).",
       type: "array",
       group: "info",
       of: [

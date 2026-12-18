@@ -56,10 +56,6 @@ export const HOME_QUERY = defineQuery(`{
     cardImage ${IMAGE},
     "types": workTypes[]->${TYPE}
   },
-  "workTypes": *[_type == "workType"
-    && count(*[_type == "work" && references(^._id)]) > 0] | order(order asc){
-    _id, title, "slug": slug.current
-  },
   "settings": ${SITE_SETTINGS}
 }`);
 
