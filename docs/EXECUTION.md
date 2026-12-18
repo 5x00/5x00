@@ -93,6 +93,9 @@ Where these conflict with the plan, **these win**.
 - No visible "All works" label and no All filter. The categories sit centred, stick to the top, and cycle as their works scroll past; clicking one scrolls to its works.
 - Spec and personal works are out of Lab, which is kept for other projects. Personal Works has its own Personal category.
 
+### R11 — 2026-12-19: All Works stays still
+- All Works is a full-screen panel that stays still while you scroll, like Selected Works. It shows only the current category's works; scrolling or clicking a filter swaps them in place (replaces R10's scrolling list).
+
 ---
 
 ## Phase 1 — Foundation

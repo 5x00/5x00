@@ -8,6 +8,7 @@
  *   image(src)            still, longest edge ≤ 2400, JPEG
  *   video(src, opts)      H.264 MP4, longest edge ≤ 1920; audio only if asked
  *   compose(cells, opts)  muted loop of several clips tiled in a grid
+ *   sheet(srcs, opts)     stills tiled in a grid on a flat background, JPEG
  *   frame(spec, at)       JPEG poster grabbed from an encoded video
  */
 import { spawn } from "node:child_process";
@@ -35,6 +36,19 @@ export const compose = (cells, { t, cw, ch, cols = cells.length }) => ({
   cols,
 });
 
+/** srcs: image paths; each is cropped to cw×ch, the grid centred on w×h. */
+export const sheet = (srcs, { cols, cw, ch, gap, w, h, bg }) => ({
+  op: "sheet",
+  srcs,
+  cols,
+  cw,
+  ch,
+  gap,
+  w,
+  h,
+  bg,
+});
+
 export const frame = (of, at = 0) => ({ op: "frame", of, at });
 
 export const isSpec = (v) =>
@@ -48,6 +62,7 @@ function stamp(file) {
 
 function sources(spec) {
   if (spec.op === "compose") return spec.cells.map((c) => c.src);
+  if (spec.op === "sheet") return spec.srcs;
   if (spec.op === "frame") return [];
   return [spec.src];
 }
@@ -63,7 +78,7 @@ export function specKey(spec) {
   const base =
     spec.op === "frame"
       ? "poster"
-      : spec.op === "compose"
+      : spec.op === "compose" || spec.op === "sheet"
         ? "cover"
         : path.parse(spec.src).name;
   const name = base.replace(/[^a-z0-9]+/gi, "-").replace(/(^-|-$)/g, "");
@@ -112,6 +127,33 @@ export async function encode(spec) {
         "-q:v", "3", tmp,
       ]);
       break;
+    case "sheet": {
+      const { srcs, cols, cw, ch, gap, w, h, bg } = spec;
+      const rows = Math.ceil(srcs.length / cols);
+      const x0 = Math.round((w - (cols * cw + (cols - 1) * gap)) / 2);
+      const y0 = Math.round((h - (rows * ch + (rows - 1) * gap)) / 2);
+      const cells = srcs.map(
+        (_, i) =>
+          `[${i}:v]scale=${cw}:${ch}:force_original_aspect_ratio=increase,crop=${cw}:${ch},setsar=1[c${i}]`,
+      );
+      const lay = srcs.map((_, i) => {
+        const x = x0 + (i % cols) * (cw + gap);
+        const y = y0 + Math.floor(i / cols) * (ch + gap);
+        return `[b${i}][c${i}]overlay=${x}:${y}[b${i + 1}]`;
+      });
+      await run([
+        ...srcs.flatMap((s) => ["-i", s]),
+        "-filter_complex",
+        [
+          `color=${bg}:s=${w}x${h},format=rgb24[b0]`,
+          ...cells,
+          ...lay,
+          `[b${srcs.length}]format=yuvj420p[out]`,
+        ].join(";"),
+        "-map", "[out]", "-frames:v", "1", "-q:v", "3", tmp,
+      ]);
+      break;
+    }
     case "frame": {
       const of = await encode(spec.of);
       await run([

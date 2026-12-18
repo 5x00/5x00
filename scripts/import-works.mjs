@@ -3,6 +3,8 @@
  *
  *   node --env-file=.env.local scripts/import-works.mjs            encode + upload + write
  *   node --env-file=.env.local scripts/import-works.mjs --encode   encode only (no Sanity)
+ *   … --only a,b    just these works (by id, e.g. puravankara); leaves types,
+ *                   the home page and settings alone
  *   … --overwrite   also replace existing works / types and reset the home
  *                   page fields (discards Studio edits to them)
  *
@@ -26,12 +28,15 @@ import {
   image,
   isSpec,
   isVideo,
+  sheet,
   specKey,
   video,
 } from "./lib/media.mjs";
 
 const ENCODE_ONLY = process.argv.includes("--encode");
 const OVERWRITE = process.argv.includes("--overwrite");
+const onlyAt = process.argv.indexOf("--only");
+const ONLY = onlyAt > 0 ? process.argv[onlyAt + 1].split(",") : null;
 
 // ---------------------------------------------------------------- sources
 const EXP = "E:/Work/day-dream.studio/Explorations";
@@ -50,6 +55,14 @@ const PONY = "E:/Work/Pony";
 const BLOBIT = `${EXP}/11 Blobit Promotions`;
 const BLOBIT_GRAPH = "C:/Users/subin/Videos/Desktop/Desktop 2026.03.23 - 11.53.51.02.mp4";
 const LANDER = "E:/Work/day-dream.studio/website/assets/lander-new";
+const pv = (n) => `${CLIENT}/Puravankara/pass-2/v2/${n}.png`;
+const CAROUSELS = `${EXP}/#Carousels/carousel-studio`;
+const slide = (post, n) => `${CAROUSELS}/output/${post}/png/0${n}.png`;
+const SCENE = `${CAROUSELS}/scenes/2026-10-29-bananafarm-cloud-rendering-v3-9x16/video.mp4`;
+const template = (name) => `${CAROUSELS}/scenes/.templates/${name}-specimen.mp4`;
+/** Clone of from-day-dream/Advanced-Motion-Claude-Skill, for its examples. */
+const motionExample = (name) =>
+  path.join(CACHE, "src", "advanced-motion-repo", "examples", `weekly-review-${name}`, "video.mp4");
 /** Portrait for the About / trail; copied in by hand (not in the repo). */
 const PORTRAIT = path.join(CACHE, "src", "portrait.jpg");
 const pdf = (id) => path.join(CACHE, "pdf", `${id}.jpg`);
@@ -59,7 +72,6 @@ const FILMS = {
   at: (m) => `${AT}/Exports/Final/${m}.mp4`,
   costa: `${COSTA}/Costa Coffee - Final-1080p.mp4`,
   costaCG: `${COSTA}/Scene-10000-0192.mp4`,
-  cyber: `${CLIENT}/Arjun Menon/ALG Edu Sample/Sample_Final.mp4`,
   luttappi: `${SHORTS}/Luttappi Mayhem/Luttappi Final.mp4`,
   cook: `${SHORTS}/Let Us Cook/TimeToCook_v2.mp4`,
   swagger: `${SHORTS}/Vallyangadi Swagger/Comp Upscaled_1.mp4`,
@@ -288,28 +300,29 @@ const WORKS = [
     }),
   },
   {
-    slug: "cybersecurity-pilot",
-    title: "Cybersecurity — Pilot",
-    clientRole: "agency",
-    client: "Art Leaves A Mark",
+    slug: "puravankara",
+    title: "Puravankara",
+    client: "Puravankara",
     year: 2026,
     types: ["film"],
-    role: "AI animation, edit",
+    role: "AI Image Production, ComfyUI Workflows, Upscaling",
     summary:
-      "A fully AI-animated learning pilot that teaches children about digital safety. A crocheted, tactile look carries a two-minute story with tap-to-explore moments, branching choices and a Safety Star reward at the end.",
-    externalLink: "https://youtu.be/7taIViK9p7w",
-    cover: loop(FILMS.cyber, "A crocheted boy in sunglasses plays a video game on a knitted armchair", { ss: 6.5, t: 6.25, at: 1.5 }),
-    card: [frame(video(FILMS.cyber, { audio: true, crf: 24 }), 8), "A crocheted boy in sunglasses plays a video game on a knitted armchair"],
+      "Campaign visuals for Puravankara, the Indian real estate developer. Couples and residents unwind on terraces, by the pool and in living rooms above a green city skyline. The images were generated and refined with AI over several rounds, then upscaled to 6K.",
+    cover: still(pv("01"), "A couple dance barefoot on a terrace at sunset, seen from inside the living room", 0.52, 0.55),
+    card: [pv("08"), "A couple embrace on a balcony over the city at sunset", 0.57, 0.6],
     gallery: [
-      text("Interactive learning pilot. One two-minute story with moments the child taps, choices that branch, and a reward at the end."),
-      vid(film(FILMS.cyber, "Cybersecurity learning pilot, the full two-minute film", { at: 8, crf: 24 }), "full", "Full pilot"),
-      vid(loop(FILMS.cyber, "Tap-to-explore screen asking what the child does online", { ss: 17.1, t: 6.6, at: 3 }), "third", "Tap to explore"),
-      vid(loop(FILMS.cyber, "A branching choice on a crocheted TV: keep it private or tell them the school name", { ss: 47.1, t: 6.6, at: 3 }), "third", "Make a choice"),
-      vid(loop(FILMS.cyber, "A crocheted Safety Star superhero on a rooftop", { ss: 101.6, t: 6.6, at: 3 }), "third", "Safety Star"),
+      img(pv("04"), "A couple dance on a long balcony under a pink evening sky"),
+      img(pv("02"), "A man with a drink in an infinity pool facing the city skyline", "half"),
+      img(pv("05 v2"), "A woman rests on the edge of a pool, framed by leaves", "half"),
+      img(pv("03"), "A couple share wine on a curved red sofa, seen from above"),
+      img(pv("06"), "A woman relaxes on a sofa by floor-to-ceiling windows", "half"),
+      img(pv("09"), "A man reads in an armchair with his dog beside a balcony", "half"),
+      img(pv("07"), "A woman plays a grand piano at night with the city lit up behind her"),
+      img(pv("10"), "A couple cook together at a kitchen island", "half"),
+      img(pv("11"), "A woman sings and dances in pyjamas in the living room", "half"),
+      img(pv("08"), "A couple embrace on a balcony over the city at sunset"),
     ],
-    credits: credits({
-      Tools: "Kling, Seedance, Topaz Labs, After Effects",
-    }),
+    credits: credits({ Tools: "ComfyUI, FLUX, Topaz Labs" }),
   },
   {
     slug: "narrative-driven-exploration",
@@ -622,6 +635,95 @@ const WORKS = [
       Stack: "Flutter, Python, Supabase, R2, Upstash Redis",
     }),
   },
+  {
+    slug: "carousel-studio",
+    title: "Carousel Studio",
+    client: "Published Product",
+    year: 2026,
+    types: ["cg-ai"],
+    orderRank: "0|200034:",
+    role: "Product Design & Development",
+    productLinks: [["GitHub", "https://github.com/from-day-dream/Carousel-Studio-Claude-Skill"]],
+    summary:
+      "An open-source Claude Code skill that turns a topic into a branded carousel for Instagram or LinkedIn. It learns your brand once, then writes the strategy and copy, designs every slide as HTML, renders it with your real fonts, and checks overflow, hierarchy and contrast before you see it.",
+    cover: {
+      _type: "media",
+      kind: "image",
+      image: altImage(
+        sheet(
+          [
+            slide("2026-10-26-creative-vision-beats-ai", 1),
+            slide("2026-10-27-creative-vision-beats-ai-v2", 2),
+            slide("2026-10-27-bananafarm-cloud-rendering-v3", 1),
+            slide("2026-10-27-bananafarm-cloud-rendering-v3", 2),
+            slide("2026-10-27-founders-carousels-claude-skill-v2", 4),
+            slide("2026-10-27-bananafarm-cloud-rendering-v3", 3),
+            slide("2026-10-27-creative-vision-beats-ai-v2", 3),
+            slide("2026-10-27-founders-carousels-claude-skill-v2", 3),
+          ],
+          { cols: 4, cw: 480, ch: 600, gap: 30, w: 2400, h: 1350, bg: "0xd4d7d6" },
+        ),
+        "Eight carousel slides made with Carousel Studio, in a grid",
+      ),
+    },
+    card: [slide("2026-10-26-creative-vision-beats-ai", 1), "Carousel slide reading Creative vision beats AI every single time over a rider on a red sky"],
+    gallery: [
+      text("One topic in, a finished carousel out: slides, caption and hashtags. It runs inside Claude Code, with no hosted app."),
+      img(slide("2026-10-27-founders-carousels-claude-skill-v2", 1), "Slide: The last thing founders should worry about? Carousels.", "third", "Hook"),
+      img(slide("2026-10-27-founders-carousels-claude-skill-v2", 3), "Slide: Meet Carousel Studio, a free Claude skill", "third", "One topic in, five slides out"),
+      img(slide("2026-10-27-founders-carousels-claude-skill-v2", 4), "Slide: Set up once. Then just ask.", "third", "Brand setup, once"),
+      img(path.join(CACHE, "src", "carousel-studio-gallery.png"), "The Carousel Studio local gallery listing finished carousels", "full", "Local gallery"),
+      text("Every slide is type, layout and image in the brand's own fonts and colours."),
+      img(slide("2026-10-27-creative-vision-beats-ai-v2", 1), "Slide: Creative vision beats AI every single time", "third"),
+      img(slide("2026-10-27-creative-vision-beats-ai-v2", 2), "Slide: On its own, AI makes average", "third"),
+      img(slide("2026-10-27-creative-vision-beats-ai-v2", 4), "Slide: Directing AI is still a craft", "third"),
+      img(slide("2026-10-27-bananafarm-cloud-rendering-v3", 1), "Slide: Go Bananas in Blender", "third"),
+      img(slide("2026-10-27-bananafarm-cloud-rendering-v3", 3), "Slide: 17 times cheaper than a traditional render farm", "third"),
+      img(slide("2026-10-27-bananafarm-cloud-rendering-v3", 4), "Slide: Rendering should be open", "third"),
+    ],
+    credits: credits({
+      Type: "Own product · open source, MIT",
+      Stack: "Claude Code, Node.js, Playwright, HTML",
+    }),
+  },
+  {
+    slug: "advanced-motion",
+    title: "Advanced Motion",
+    client: "Published Product",
+    year: 2026,
+    types: ["cg-ai"],
+    orderRank: "0|20003c:",
+    role: "Product Design & Development",
+    productLinks: [["GitHub", "https://github.com/from-day-dream/Advanced-Motion-Claude-Skill"]],
+    summary:
+      "An open-source Claude Code skill that turns any topic, URL, document or set of images into a branded 3D motion scene. Claude designs the cards and picks the choreography, a Three.js runtime renders it frame by frame, and the skill checks its own work before handing over the video.",
+    cover: clip(
+      compose(
+        [{ src: SCENE }, { src: motionExample("float-showcase") }, { src: motionExample("poster-ring") }],
+        { t: 8, ...VERT3 },
+      ),
+      "Three branded 3D card scenes side by side, made with Advanced Motion",
+      { at: 3 },
+    ),
+    card: [frame(video(motionExample("poster-ring")), 1), "Branded cards curving around a 3D ring"],
+    gallery: [
+      text("Cards arranged and animated in real depth, with one line of large type. Rendered locally, in the brand's fonts, colours and timing."),
+      vid(loop(SCENE, "A cover-flow scene built from the Bananafarm carousel", { at: 1 }), "third", "Cover flow · Bananafarm"),
+      vid(loop(motionExample("poster-ring"), "Cards curving around a 3D ring", { at: 1 }), "third", "Poster ring"),
+      vid(loop(motionExample("float-showcase"), "Cards floating around the word Friday", { at: 3 }), "third", "Float showcase"),
+      text("14 choreography templates. Each is a camera, a rig and a set of beats; the look always comes from the brand."),
+      vid(loop(template("card-tunnel"), "Template preview: a tunnel of numbered cards", { at: 2 }), "third", "Card tunnel"),
+      vid(loop(template("orbit-sphere"), "Template preview: cards orbiting on a sphere", { at: 2 }), "third", "Orbit sphere"),
+      vid(loop(template("vortex-trail"), "Template preview: cards spiralling in a vortex", { at: 2 }), "third", "Vortex trail"),
+      vid(loop(template("tilted-wall"), "Template preview: a tilted wall of cards", { at: 2 }), "third", "Tilted wall"),
+      vid(loop(template("exploded-mosaic"), "Template preview: a mosaic assembling from pieces", { at: 2 }), "third", "Exploded mosaic"),
+      vid(loop(template("fan-spread"), "Template preview: cards fanned out like a hand", { at: 2 }), "third", "Fan spread"),
+    ],
+    credits: credits({
+      Type: "Own product · open source, MIT",
+      Stack: "Claude Code, Three.js, GSAP, Playwright, FFmpeg",
+    }),
+  },
 ];
 
 // ------------------------------------------- Studio renames and merges
@@ -634,7 +736,6 @@ const RENAMED = {
   "agoda-migratory-birds": ["migration-on-budget-agoda", "Migration On Budget - Agoda", ["spec"]],
   "american-tourister-haul": ["the-haul-american-tourister", "The Haul - American Tourister", ["spec"]],
   "costa-coffee-ksa": ["marketing-film-for-costa-coffee-ksa", "Costa Coffee", ["film"]],
-  "cybersecurity-pilot": ["edutech-pilot-for-alm", "ALM", ["film"]],
   "omega-speedmaster": ["speedrun-omega", "Speedrun - Omega", ["spec"]],
   "skoda-visuals": ["launch-visuals-for-skoda", "Skoda", ["film"]],
   "kludi-concepts": ["campaign-visuals-for-kludi", "Kludi", ["film"]],
@@ -653,7 +754,9 @@ const SPEC = new Set(["omega-speedmaster"]);
 /** Type of work, shown in round brackets after the title in All Works. */
 const KINDS = {
   "costa-coffee-ksa": "Ad Campaign",
-  "cybersecurity-pilot": "EduTech Pilot",
+  puravankara: "Ad Campaign",
+  "carousel-studio": "Claude Skill",
+  "advanced-motion": "Claude Skill",
   "toyota-hilux": "Support Assets",
   "skoda-visuals": "Launch Visuals",
   "kludi-concepts": "Campaign Visuals",
@@ -725,7 +828,7 @@ function buildWork(w, i) {
   return {
     _id: `work-${w.id ?? w.slug}`,
     _type: "work",
-    orderRank: rank(i),
+    orderRank: w.orderRank ?? rank(i),
     title: w.title,
     slug: { _type: "slug", current: w.slug },
     kind: w.kind,
@@ -738,6 +841,12 @@ function buildWork(w, i) {
     role: w.role,
     summary: w.summary,
     ...(w.externalLink && { externalLink: w.externalLink }),
+    ...(w.productLinks && {
+      isProduct: true,
+      productLinks: w.productLinks.map(([label, url]) =>
+        member({ _type: "productLink", label, url }),
+      ),
+    }),
     thumbnail: altImage(cardSpec, cardAlt, hx, hy),
     cardImage: altImage(cardSpec, cardAlt, hx, hy),
     cover: w.cover,
@@ -781,17 +890,23 @@ async function pool(items, size, fn) {
 
 // ---------------------------------------------------------------- run
 async function main() {
-  const works = FINAL_WORKS.map(buildWork);
+  const works = FINAL_WORKS.map(buildWork).filter(
+    (w) => !ONLY || ONLY.includes(w._id.replace("work-", "")),
+  );
+  if (ONLY && works.length !== ONLY.length)
+    throw new Error(`--only: no such work in ${ONLY.join(", ")}`);
   const trail = TRAIL.map(([src, alt]) =>
     member(altImage(isSpec(src) ? src : image(src), alt)),
   );
   const portrait = altImage(image(PORTRAIT), "Portrait of Subin Krishna", 0.52, 0.3);
-  const specs = collect([works, trail, portrait]);
+  const specs = collect(ONLY ? works : [works, trail, portrait]);
 
   // Source files must exist before spending time on encodes.
   const missing = [...specs.values()]
     .flatMap((s) =>
-      s.op === "compose" ? s.cells.map((c) => c.src) : s.src ? [s.src] : [],
+      s.op === "compose"
+        ? s.cells.map((c) => c.src)
+        : (s.srcs ?? (s.src ? [s.src] : [])),
     )
     .filter((f) => !fs.existsSync(f));
   if (missing.length) {
@@ -859,6 +974,12 @@ async function main() {
     OVERWRITE ? p.set(fields) : p.setIfMissing(fields);
 
   const tx = client.transaction();
+  resolve(works, refs).forEach(put);
+  if (ONLY) {
+    const result = await tx.commit();
+    console.log(`Done: ${result.results.length} works.`);
+    return;
+  }
   TYPES.forEach((t, order) =>
     put({
       _id: `seed-workType-${t.id}`,
@@ -868,7 +989,6 @@ async function main() {
       order,
     }),
   );
-  resolve(works, refs).forEach(put);
   tx.patch("homePage", (p) =>
     fill(p, {
       selectedWorks: SELECTED.map((slug) =>

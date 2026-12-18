@@ -9,7 +9,6 @@ const MOVED_WORKS: Record<string, string> = {
   "agoda-migratory-birds": "migration-on-budget-agoda",
   "american-tourister-haul": "the-haul-american-tourister",
   "costa-coffee-ksa": "marketing-film-for-costa-coffee-ksa",
-  "cybersecurity-pilot": "edutech-pilot-for-alm",
   "omega-speedmaster": "speedrun-omega",
   "skoda-visuals": "launch-visuals-for-skoda",
   "kludi-concepts": "campaign-visuals-for-kludi",
