@@ -11,15 +11,6 @@ import type { SelectedWork } from "@/sanity/lib/types";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-function mediaCount({ imageCount, filmCount }: SelectedWork) {
-  const parts = [];
-  if (imageCount)
-    parts.push(`${pad(imageCount)} ${imageCount === 1 ? "Image" : "Images"}`);
-  if (filmCount)
-    parts.push(`${pad(filmCount)} ${filmCount === 1 ? "Film" : "Films"}`);
-  return parts.join(" · ");
-}
-
 /**
  * Selected Works (plan §4.4, ref-carousel). One row of portrait cards.
  *
@@ -254,7 +245,7 @@ export function SelectedWorks({ works }: { works: SelectedWork[] }) {
                   <div className="flex flex-col items-center gap-1 pt-3 text-center transition-transform duration-(--motion-base) ease-expo-out group-hover:-translate-y-1 group-focus-visible:-translate-y-1 motion-reduce:transition-none">
                     <h3 className="font-medium">{work.title}</h3>
                     <p className="text-ink-muted">
-                      {[mediaCount(work), work.kind ?? work.primaryType?.title]
+                      {[work.kind ?? work.primaryType?.title, work.year]
                         .filter(Boolean)
                         .join(" · ")}
                     </p>

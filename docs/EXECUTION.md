@@ -86,7 +86,7 @@ Where these conflict with the plan, **these win**.
 
 ### R9 — 2026-12-18: Commercial / Spec, All Works subtitles
 - Image & Motion is split into Commercial and Spec. All Works lists Commercial first, then Spec, then the rest.
-- The `[ Spec Ad ]` tag is gone. All Works titles end in `(type of work) [ year ]`, grey, smaller than the title and centred on it.
+- The `[ Spec Ad ]` tag is gone. All Works titles end in `(type of work)`, grey, smaller than the title and centred on it, with the year smaller still at its top right (no brackets).
 - Commercial works are titled with the brand name only.
 
 ---

@@ -34,7 +34,7 @@ export function AllWorksFiltered(props: Props) {
  * - Every row stays in the DOM; filtering toggles `display`, so GSAP Flip can
  *   fade leavers out, slide stayers, and fade new rows up (≤ dur.base).
  * - After each title, on its centre line: the kind of work in round brackets
- *   (by request, like the lander clock) and the year in square ones.
+ *   (by request, like the lander clock), with the year small at its top right.
  * - Hover (pointer devices) / focus-visible: the name and the rounded
  *   thumbnail scale up slightly; other rows dim (globals.css); the work's
  *   card image shows in the right column beside the row (lg+).
@@ -313,10 +313,12 @@ export function AllWorks({
                   {work.title}
                 </span>{" "}
                 {(work.kind || work.year) && (
-                  <span className="flex flex-wrap gap-x-[0.5em] text-[max(0.875rem,0.45em)] font-medium tracking-normal text-ink-muted">
+                  <span className="flex items-start gap-x-[0.2em] text-[max(0.875rem,0.45em)] font-medium tracking-normal text-ink-muted">
                     {work.kind && <span>({work.kind})</span>}{" "}
                     {work.year && (
-                      <span className="tabular-nums">[ {work.year} ]</span>
+                      <span className="text-[max(0.6875rem,0.7em)] tabular-nums">
+                        {work.year}
+                      </span>
                     )}
                   </span>
                 )}

@@ -18,14 +18,6 @@ const MEDIA = /* groq */ `{
   "videoUrl": videoFile.asset->url
 }`;
 
-/** Counts for the carousel caption ("12 IMAGES" / "4 FILMS"). */
-const MEDIA_COUNTS = /* groq */ `
-  "imageCount": count(gallery[_type == "imageBlock"])
-    + count(gallery[_type == "pairBlock"].items[kind == "image"]),
-  "filmCount": count(gallery[_type == "videoBlock"])
-    + count(gallery[_type == "pairBlock"].items[kind != "image"])
-`;
-
 const TYPE = /* groq */ `{ _id, title, "slug": slug.current }`;
 
 /** Tile on the work page (Related Works, Other Works). */
@@ -50,10 +42,9 @@ export const HOME_QUERY = defineQuery(`{
     profileFacts[]{ label, value },
     // R4: six selected works (the schema enforces it; slice for safety).
     selectedWorks[0...6]->{
-      _id, title, "slug": slug.current, kind,
+      _id, title, "slug": slug.current, kind, year,
       cardImage ${IMAGE},
-      "primaryType": workTypes[0]->${TYPE},
-      ${MEDIA_COUNTS}
+      "primaryType": workTypes[0]->${TYPE}
     }
   },
   // Grouped by primary category in filter order (Commercial, Spec, ...), then

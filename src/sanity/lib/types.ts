@@ -48,7 +48,7 @@ export type WorkListItem = {
   _id: string;
   title: string;
   slug: string;
-  /** Home query only: the All Works subtitles, (kind) [ year ]. */
+  /** Home query only: the All Works subtitles, (kind) and year. */
   kind?: string | null;
   year?: number | null;
   thumbnail: SanityImage;
@@ -62,10 +62,9 @@ export type SelectedWork = {
   title: string;
   slug: string;
   kind?: string | null;
+  year?: number | null;
   cardImage: SanityImage;
   primaryType: WorkTypeRef | null;
-  imageCount: number;
-  filmCount: number;
 };
 
 export type HomeData = {

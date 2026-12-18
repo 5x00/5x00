@@ -639,7 +639,7 @@ const RENAMED = {
   "kludi-concepts": ["campaign-visuals-for-kludi", "Kludi", ["film"]],
   "pony-brand-visual-systems": ["visual-systems-for-web3-brands", "Pony.", ["film"]],
   "toyota-hilux": ["backplates-assets-for-toyota", "Toyota", ["film"]],
-  "narrative-driven-exploration": ["explorations-2026", "Explorations - 2026", ["exploration"]],
+  "narrative-driven-exploration": ["explorations-2026", "Personal Works", ["exploration"]],
 };
 /** Merged in Studio: this work's gallery is appended to the other's, and it is not created on its own. */
 const MERGED = {
@@ -660,7 +660,7 @@ const KINDS = {
   "agoda-migratory-birds": "Spec Ad",
   "american-tourister-haul": "Spec Ad",
   "omega-speedmaster": "Spec Ad",
-  "narrative-driven-exploration": "Films and R&D",
+  "narrative-driven-exploration": "Explorations",
   blobit: "Desktop App",
   bananafarm: "Render Farm",
 };
