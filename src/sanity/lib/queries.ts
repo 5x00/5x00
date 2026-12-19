@@ -20,6 +20,16 @@ const MEDIA = /* groq */ `{
 
 const TYPE = /* groq */ `{ _id, title, "slug": slug.current }`;
 
+/**
+ * Category (filter order), then the work's own order number, then by name.
+ * Works without a number come after the numbered ones.
+ */
+const WORK_ORDER = /* groq */ `
+  coalesce(workTypes[0]->order, 9999) asc,
+  coalesce(order, 9999) asc,
+  lower(title) asc
+`;
+
 /** Tile on the work page (Related Works, Other Works). */
 const WORK_TILE = /* groq */ `{
   _id, title, "slug": slug.current,
@@ -47,10 +57,9 @@ export const HOME_QUERY = defineQuery(`{
       "primaryType": workTypes[0]->${TYPE}
     }
   },
-  // Grouped by primary category in filter order (Commercial, Spec, ...), then
-  // the manual (Studio drag) order inside each.
+  // Grouped by primary category in filter order (Motion, Image, ...).
   "works": *[_type == "work" && defined(slug.current)]
-    | order(coalesce(workTypes[0]->order, 999) asc, orderRank asc){
+    | order(${WORK_ORDER}){
     _id, title, "slug": slug.current, kind, year,
     thumbnail ${IMAGE},
     cardImage ${IMAGE},
@@ -77,14 +86,14 @@ export const WORK_QUERY = defineQuery(`{
     "related": relatedWorks[defined(@->slug.current)]->${WORK_TILE}
   },
   "others": *[_type == "work" && slug.current != $slug
-    && defined(slug.current)] | order(orderRank)${WORK_TILE},
+    && defined(slug.current)] | order(${WORK_ORDER})${WORK_TILE},
   "settings": ${SITE_SETTINGS}
 }`);
 
 /** Sitemap: every work's slug and last edit. */
 export const SITEMAP_QUERY = defineQuery(`{
   "home": *[_id == "homePage"][0]._updatedAt,
-  "works": *[_type == "work" && defined(slug.current)] | order(orderRank){
+  "works": *[_type == "work" && defined(slug.current)] | order(${WORK_ORDER}){
     "slug": slug.current, _updatedAt
   }
 }`);

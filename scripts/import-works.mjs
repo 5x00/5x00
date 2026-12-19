@@ -157,12 +157,11 @@ const VERT3 = { cw: 640, ch: 1138 };
  * renamed titles and slugs, so it is kept to avoid re-pointing every work.
  */
 const TYPES = [
-  { id: "film", slug: "commercial", title: "Commercial" },
-  { id: "spec", slug: "spec", title: "Spec" },
+  { id: "film", slug: "motion", title: "Motion" },
+  { id: "image", slug: "image", title: "Image" },
   { id: "cg-ai", slug: "agents-pipelines", title: "Agents / Pipelines" },
   { id: "pipeline", slug: "pipeline", title: "Tools / Systems" },
   { id: "exploration", slug: "lab", title: "Lab" },
-  { id: "personal", slug: "personal", title: "Personal" },
 ];
 
 const MARKETS = [
@@ -304,7 +303,7 @@ const WORKS = [
     title: "Puravankara",
     client: "Puravankara",
     year: 2026,
-    types: ["film"],
+    types: ["image"],
     role: "AI Image Production, ComfyUI Workflows, Upscaling",
     summary:
       "Campaign visuals for Puravankara, the Indian real estate developer. Couples and residents unwind on terraces, by the pool and in living rooms above a green city skyline. The images were generated and refined with AI over several rounds, then upscaled to 6K.",
@@ -733,15 +732,15 @@ const WORKS = [
  * the existing documents. Old URLs redirect (next.config.ts MOVED_WORKS).
  */
 const RENAMED = {
-  "agoda-migratory-birds": ["migration-on-budget-agoda", "Migration On Budget - Agoda", ["spec"]],
-  "american-tourister-haul": ["the-haul-american-tourister", "The Haul - American Tourister", ["spec"]],
+  "agoda-migratory-birds": ["migration-on-budget-agoda", "Migration On Budget - Agoda", ["film"]],
+  "american-tourister-haul": ["the-haul-american-tourister", "The Haul - American Tourister", ["film"]],
   "costa-coffee-ksa": ["marketing-film-for-costa-coffee-ksa", "Costa Coffee", ["film"]],
-  "omega-speedmaster": ["speedrun-omega", "Speedrun - Omega", ["spec"]],
-  "skoda-visuals": ["launch-visuals-for-skoda", "Skoda", ["film"]],
-  "kludi-concepts": ["campaign-visuals-for-kludi", "Kludi", ["film"]],
+  "omega-speedmaster": ["speedrun-omega", "Speedrun - Omega", ["film"]],
+  "skoda-visuals": ["launch-visuals-for-skoda", "Skoda", ["image"]],
+  "kludi-concepts": ["campaign-visuals-for-kludi", "Kludi", ["image"]],
   "pony-brand-visual-systems": ["visual-systems-for-web3-brands", "Pony.", ["film"]],
-  "toyota-hilux": ["backplates-assets-for-toyota", "Toyota", ["film"]],
-  "narrative-driven-exploration": ["explorations-2026", "Personal Works", ["personal"]],
+  "toyota-hilux": ["backplates-assets-for-toyota", "Toyota", ["image"]],
+  "narrative-driven-exploration": ["explorations-2026", "Motion Explorations", ["film"]],
 };
 /** Merged in Studio: this work's gallery is appended to the other's, and it is not created on its own. */
 const MERGED = {
@@ -764,7 +763,7 @@ const KINDS = {
   "agoda-migratory-birds": "Spec Ad",
   "american-tourister-haul": "Spec Ad",
   "omega-speedmaster": "Spec Ad",
-  "narrative-driven-exploration": "Explorations",
+  "narrative-driven-exploration": "Personal",
   blobit: "Desktop App",
   bananafarm: "Render Farm",
 };

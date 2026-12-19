@@ -96,6 +96,10 @@ Where these conflict with the plan, **these win**.
 ### R11 — 2026-12-19: All Works stays still
 - All Works is a full-screen panel that stays still while you scroll, like Selected Works. It shows only the current category's works; scrolling or clicking a filter swaps them in place (replaces R10's scrolling list).
 
+### R12 — 2026-12-19: Motion / Image, order of works
+- Categories are Motion, Image, Agents / Pipelines, Tools / Systems and Lab (empty, so hidden for now). Commercial, Spec and Personal are gone; Personal Works is now Motion Explorations (Personal), under Motion.
+- Each work has an optional order number: within a category, numbered works come first (0, 1, 2...), the rest follow by name. Replaces the Studio drag order.
+
 ---
 
 ## Phase 1 — Foundation

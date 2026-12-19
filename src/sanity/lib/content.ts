@@ -16,7 +16,7 @@ export function getHome() {
 
 /**
  * One work plus "other works": works sharing a type with it come first,
- * then the rest, each group in manual (Studio drag) order. Open decision #5.
+ * then the rest, each group in All Works order (order number, then name). Open decision #5.
  * Works already shown as related are left out.
  */
 export async function getWork(slug: string) {

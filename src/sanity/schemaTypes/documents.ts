@@ -4,14 +4,11 @@ import {
   defineType,
   getPublishedId,
 } from "sanity";
-import {
-  orderRankField,
-  orderRankOrdering,
-} from "@sanity/orderable-document-list";
+import { orderRankField } from "@sanity/orderable-document-list";
 
 export const workType = defineType({
   name: "workType",
-  title: "Work type",
+  title: "Category",
   type: "document",
   fields: [
     defineField({
@@ -46,20 +43,30 @@ export const work = defineType({
   name: "work",
   title: "Work",
   type: "document",
-  orderings: [orderRankOrdering],
+  orderings: [
+    {
+      title: "Order, then name",
+      name: "order",
+      by: [
+        { field: "order", direction: "asc" },
+        { field: "title", direction: "asc" },
+      ],
+    },
+  ],
   groups: [
     { name: "info", title: "Info", default: true },
     { name: "media", title: "Media" },
     { name: "credits", title: "Credits" },
   ],
   fields: [
+    // Hidden. The old drag order; nothing reads it since R12.
     orderRankField({ type: "work" }),
     defineField({
       name: "title",
       type: "string",
       group: "info",
       description:
-        "Commercial works: the brand name only. What you made goes in Type of work.",
+        "Client works: the brand name only. What you made goes in Type of work.",
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -113,13 +120,22 @@ export const work = defineType({
       name: "workTypes",
       title: "Categories",
       description:
-        "The first one is the primary category: it sets which group the work sits in on the All Works list (Commercial, then Spec, then the rest).",
+        "The first one is the primary category: it sets which group the work sits in on the All Works list (Motion, then Image, then the rest).",
       type: "array",
       group: "info",
       of: [
         defineArrayMember({ type: "reference", to: [{ type: "workType" }] }),
       ],
       validation: (rule) => rule.required().min(1).unique(),
+    }),
+    defineField({
+      name: "order",
+      title: "Order in category",
+      description:
+        "Position among the works of its first category: 0 comes first, then 1, 2... Leave empty for automatic: those follow the numbered works, A to Z.",
+      type: "number",
+      group: "info",
+      validation: (rule) => rule.integer().min(0),
     }),
     defineField({
       name: "role",
@@ -247,11 +263,19 @@ export const work = defineType({
       title: "title",
       client: "client",
       year: "year",
+      order: "order",
+      category: "workTypes.0.title",
       media: "thumbnail",
     },
-    prepare: ({ title, client, year, media }) => ({
+    prepare: ({ title, client, year, order, category, media }) => ({
       title,
-      subtitle: [client, year].filter(Boolean).join(" · "),
+      subtitle: [
+        [category, order].filter((v) => v != null).join(" "),
+        client,
+        year,
+      ]
+        .filter(Boolean)
+        .join(" · "),
       media,
     }),
   },
