@@ -6,7 +6,8 @@
  * the spec and the source file's size + mtime), then uploads the result.
  *
  *   image(src)            still, longest edge ≤ 2400, JPEG
- *   video(src, opts)      H.264 MP4, longest edge ≤ 1920; audio only if asked
+ *   video(src, opts)      H.264 MP4, longest edge ≤ 1920; audio only if asked;
+ *                         crop: "w:h:x:y" in source pixels (also on compose cells)
  *   compose(cells, opts)  muted loop of several clips tiled in a grid
  *   sheet(srcs, opts)     stills tiled in a grid on a flat background, JPEG
  *   frame(spec, at)       JPEG poster grabbed from an encoded video
@@ -23,10 +24,10 @@ export const image = (src, { max = 2400 } = {}) => ({ op: "image", src, max });
 
 export const video = (
   src,
-  { ss, t, max = 1920, audio = false, fps, crf } = {},
-) => ({ op: "video", src, ss, t, max, audio, fps, crf });
+  { ss, t, max = 1920, audio = false, fps, crf, crop } = {},
+) => ({ op: "video", src, ss, t, max, audio, fps, crf, crop });
 
-/** cells: [{ src, ss, t?, speed? }]; every cell is cropped to cw×ch. */
+/** cells: [{ src, ss, t?, speed?, crop? }]; every cell is cropped to cw×ch. */
 export const compose = (cells, { t, cw, ch, cols = cells.length }) => ({
   op: "compose",
   cells,
@@ -163,7 +164,7 @@ export async function encode(spec) {
       break;
     }
     case "video": {
-      const vf = [fit(spec.max), spec.fps && `fps=${spec.fps}`]
+      const vf = [spec.crop && `crop=${spec.crop}`, fit(spec.max), spec.fps && `fps=${spec.fps}`]
         .filter(Boolean)
         .join(",");
       await run([
@@ -184,6 +185,7 @@ export async function encode(spec) {
       const chains = cells.map(
         (c, i) =>
           `[${i}:v]${c.speed ? `setpts=PTS/${c.speed},` : ""}` +
+          (c.crop ? `crop=${c.crop},` : "") +
           `scale=${cw}:${ch}:force_original_aspect_ratio=increase,` +
           `crop=${cw}:${ch},setsar=1,fps=24[v${i}]`,
       );

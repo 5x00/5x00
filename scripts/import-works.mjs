@@ -5,6 +5,8 @@
  *   node --env-file=.env.local scripts/import-works.mjs --encode   encode only (no Sanity)
  *   … --only a,b    just these works (by id, e.g. puravankara); leaves types,
  *                   the home page and settings alone
+ *   … --fields a,b  with --only: set just these fields on the existing works
+ *                   (e.g. cover,gallery), keeping every other Studio edit
  *   … --overwrite   also replace existing works / types and reset the home
  *                   page fields (discards Studio edits to them)
  *
@@ -37,6 +39,9 @@ const ENCODE_ONLY = process.argv.includes("--encode");
 const OVERWRITE = process.argv.includes("--overwrite");
 const onlyAt = process.argv.indexOf("--only");
 const ONLY = onlyAt > 0 ? process.argv[onlyAt + 1].split(",") : null;
+const fieldsAt = process.argv.indexOf("--fields");
+const FIELDS = fieldsAt > 0 ? process.argv[fieldsAt + 1].split(",") : null;
+if (FIELDS && !ONLY) throw new Error("--fields needs --only");
 
 // ---------------------------------------------------------------- sources
 const EXP = "E:/Work/day-dream.studio/Explorations";
@@ -58,11 +63,22 @@ const LANDER = "E:/Work/day-dream.studio/website/assets/lander-new";
 const pv = (n) => `${CLIENT}/Puravankara/pass-2/v2/${n}.png`;
 const CAROUSELS = `${EXP}/#Carousels/carousel-studio`;
 const slide = (post, n) => `${CAROUSELS}/output/${post}/png/0${n}.png`;
-const SCENE = `${CAROUSELS}/scenes/2026-10-29-bananafarm-cloud-rendering-v3-9x16/video.mp4`;
-const template = (name) => `${CAROUSELS}/scenes/.templates/${name}-specimen.mp4`;
-/** Clone of from-day-dream/Advanced-Motion-Claude-Skill, for its examples. */
-const motionExample = (name) =>
-  path.join(CACHE, "src", "advanced-motion-repo", "examples", `weekly-review-${name}`, "video.mp4");
+/** Advanced Motion scenes made from the studio's own carousels. */
+const scene = (name) => `${CAROUSELS}/scenes/${name}-9x16/video.mp4`;
+/** Advanced Motion examples made from famous brands' public websites (in the git-ignored cache). */
+const brandScene = (name) =>
+  path.join(CACHE, "motion-examples", "scenes", `2026-12-19-${name}-9x16`, "video.mp4");
+/** Lab: personal realtime / AR work, 2022-23. LAB holds the graphics made from their files. */
+const LAB = path.join(CACHE, "labs");
+const HOUSE = `${PERSONAL}/2023/VR Stuff/House Scan/showcase/fin/showcase_YT.mp4`;
+const META = `${PERSONAL}/2022/Metaverse Prototype/showcase`;
+const OUTLAW = `${PERSONAL}/2022/The Outlaw Projekt`;
+const AR = `${OUTLAW}/nft-viewer/showcase`;
+const otlw = (file) =>
+  `${OUTLAW}/outlaws/otlw-#001 (nsx)/test-renders/environment-tests/edit/${file}`;
+// The rooms' wall signs show a wallet address. LAB's meta-*.mp4 clips have it
+// painted out; in the rest, 1280 wide keeps it unreadable.
+const META_MAX = 1280;
 /** Portrait for the About / trail; copied in by hand (not in the repo). */
 const PORTRAIT = path.join(CACHE, "src", "portrait.jpg");
 const pdf = (id) => path.join(CACHE, "pdf", `${id}.jpg`);
@@ -698,30 +714,178 @@ const WORKS = [
       "An open-source Claude Code skill that turns any topic, URL, document or set of images into a branded 3D motion scene. Claude designs the cards and picks the choreography, a Three.js runtime renders it frame by frame, and the skill checks its own work before handing over the video.",
     cover: clip(
       compose(
-        [{ src: SCENE }, { src: motionExample("float-showcase") }, { src: motionExample("poster-ring") }],
-        { t: 8, ...VERT3 },
+        [
+          { src: scene("2026-12-19-founders-carousels-claude-skill-v2") },
+          { src: scene("2026-12-19-creative-vision-beats-ai") },
+          { src: scene("2026-12-19-creative-vision-beats-ai-v2") },
+        ],
+        { t: 10, ...VERT3 },
       ),
-      "Three branded 3D card scenes side by side, made with Advanced Motion",
-      { at: 3 },
+      "Three 3D card scenes side by side, each made from a day-dream carousel",
+      { at: 1 },
     ),
-    card: [frame(video(motionExample("poster-ring")), 1), "Branded cards curving around a 3D ring"],
+    card: [
+      frame(video(scene("2026-12-19-founders-carousels-claude-skill")), 3),
+      "Five carousel slides fanned out on blue under the line Five slides. One topic.",
+    ],
     gallery: [
       text("Cards arranged and animated in real depth, with one line of large type. Rendered locally, in the brand's fonts, colours and timing."),
-      vid(loop(SCENE, "A cover-flow scene built from the Bananafarm carousel", { at: 1 }), "third", "Cover flow · Bananafarm"),
-      vid(loop(motionExample("poster-ring"), "Cards curving around a 3D ring", { at: 1 }), "third", "Poster ring"),
-      vid(loop(motionExample("float-showcase"), "Cards floating around the word Friday", { at: 3 }), "third", "Float showcase"),
-      text("14 choreography templates. Each is a camera, a rig and a set of beats; the look always comes from the brand."),
-      vid(loop(template("card-tunnel"), "Template preview: a tunnel of numbered cards", { at: 2 }), "third", "Card tunnel"),
-      vid(loop(template("orbit-sphere"), "Template preview: cards orbiting on a sphere", { at: 2 }), "third", "Orbit sphere"),
-      vid(loop(template("vortex-trail"), "Template preview: cards spiralling in a vortex", { at: 2 }), "third", "Vortex trail"),
-      vid(loop(template("tilted-wall"), "Template preview: a tilted wall of cards", { at: 2 }), "third", "Tilted wall"),
-      vid(loop(template("exploded-mosaic"), "Template preview: a mosaic assembling from pieces", { at: 2 }), "third", "Exploded mosaic"),
-      vid(loop(template("fan-spread"), "Template preview: cards fanned out like a hand", { at: 2 }), "third", "Fan spread"),
+      vid(loop(scene("2026-10-29-bananafarm-cloud-rendering-v3"), "A cover-flow scene paging through the Bananafarm carousel", { at: 1 }), "third", "Cover flow"),
+      vid(loop(scene("2026-12-19-founders-carousels-claude-skill"), "Five carousel slides fan open on a blue ground", { at: 3 }), "third", "Fan spread"),
+      vid(loop(scene("2026-12-19-bananafarm-cloud-rendering"), "The slides of a Bananafarm carousel travel past on a curved ribbon", { at: 5 }), "third", "Ribbon feed"),
+      text(
+        "From a website to a scene. Six public websites went in, and each came out in a different template, with cards built from the page's own products, names and photos.",
+        "Unofficial examples. These brands didn't commission them; names and images belong to their owners.",
+      ),
+      vid(loop(brandScene("nike"), "Nike basketball shoes on bright posters curving around the camera, with the line Pick a pair", { at: 1 }), "third", "nike.com · Poster ring"),
+      vid(loop(brandScene("nasa"), "NASA photos orbiting the word Explore on a black ground", { at: 8 }), "third", "nasa.gov · Orbit sphere"),
+      vid(loop(brandScene("ikea"), "A tilted wall of IKEA armchairs scrolling behind the line Take a seat", { at: 2 }), "third", "ikea.com · Tilted wall"),
+      vid(loop(brandScene("porsche"), "A stack of Porsche model cards; the front one lifts away to show the next", { at: 1 }), "third", "porsche.com · Peel stack"),
+      vid(loop(brandScene("nintendo"), "Nintendo game cards passing in a row under the line Ready to play", { at: 6 }), "third", "nintendo.com · Depth corridor"),
+      vid(loop(brandScene("apple"), "A photo of the iPhone 18 Pro splits into tiles and comes back together", { at: 1.2 }), "third", "apple.com · Exploded mosaic"),
     ],
     credits: credits({
       Type: "Own product · open source, MIT",
       Stack: "Claude Code, Three.js, GSAP, Playwright, FFmpeg",
     }),
+  },
+  {
+    slug: "mixed-reality-home",
+    title: "Mixed Reality Home",
+    client: "Personal",
+    year: 2023,
+    types: ["exploration"],
+    order: 0,
+    role: "3D scan, environment design, realtime development",
+    summary:
+      "A 3D scan of my house, rebuilt at 1:1 scale as a piece of architecture in a surreal world. Built in Unity and rendered in real time on an Oculus Quest, so walking through the real rooms walks you through the imagined ones.",
+    cover: clip(
+      video(HOUSE, { ss: 160.2, t: 12 }),
+      "The reimagined house on a rocky shore beneath a purple tree, then its terracotta rooms",
+      { at: 5 },
+    ),
+    card: [frame(video(HOUSE, { ss: 160.2, t: 12 }), 5), "A white house with a round window on a rocky shore beneath a purple tree"],
+    gallery: [
+      text("One walk, two houses. The inset is the real room, filmed from the headset; the rest is what the Quest renders in the same place at the same moment."),
+      vid(loop(HOUSE, "Walking through a terracotta room with an iridescent sofa by the water; an inset shows the real room", { ss: 94, t: 16, at: 8 }), "full", "Living room · real and reimagined"),
+      vid(loop(HOUSE, "Virtual hands reach for a turntable on a desk overlooking the sea", { ss: 12, t: 10, at: 5 }), "half", "Desk · hand tracking"),
+      vid(loop(HOUSE, "A stone table beside a pit of red balls, standing where the real dining table is", { ss: 72, t: 14, at: 3 }), "half", "Dining table"),
+      text("Furniture and walls line up with the real ones. The world around them, the sea, the dunes and the purple trees, is made up."),
+      vid(loop(HOUSE, "Shaping the island and water in the Unity editor", { ss: 136.9, t: 7.8, at: 4 }), "half", "World building · Unity"),
+      vid(loop(HOUSE, "Modelling and texturing the house in Blender", { ss: 144.9, t: 8.4, at: 2 }), "half", "Modelling and texturing · Blender"),
+    ],
+    credits: credits({ Type: "Personal project", Tools: "Unity, Blender, Oculus Quest" }),
+  },
+  {
+    slug: "metaverse-prototype",
+    title: "Metaverse Prototype",
+    client: "Personal",
+    year: 2022,
+    types: ["exploration"],
+    order: 1,
+    role: "Concept, Unity and smart contract development",
+    summary:
+      "A real-time multiplayer gallery where the art is on the blockchain. Visitors walk 3D spaces together, import NFTs they own or mint new ones from inside the room, and everything appears live for everyone in the session.",
+    cover: clip(
+      video(path.join(LAB, "meta-walk.mp4")),
+      "Two robot avatars walk through a gallery at sunset, past a floating artwork and a 3D car",
+      { at: 7 },
+    ),
+    card: [
+      frame(video(path.join(LAB, "meta-walk.mp4")), 7),
+      "Two robot avatars beside a floating artwork of a purple car",
+    ],
+    gallery: [
+      text("Every room is a token. Five spaces, five NFTs: the orange outline is the area you own, the metadata says what it is, and the contract underneath mints it."),
+      vid(loop(path.join(LAB, "tokens.mp4"), "The Lobby, The Hall and Rooms A to C as NFT cards, their metadata typing out beside the contract code", { at: 2 }), "full", "AreaAsset · ERC-721 · tokens 0 to 4"),
+      text("Two players, one session. Each half is a different person's screen, kept in sync over Photon."),
+      vid(loop(`${META}/Showcase - Areas.mp4`, "Split screen of two players walking the same lobby", { ss: 17.2, t: 4.6, crop: "1920:1000:0:48", max: META_MAX, at: 2 }), "full", "Player 1 / Player 2"),
+      text("Pick a file, mint it, place it. A flat image hangs in the room; a 3D model parks in it."),
+      vid(loop(path.join(LAB, "meta-mint.mp4"), "A newly minted artwork is turned upright and placed in the lobby", { at: 6 }), "half", "Mint · image"),
+      vid(loop(`${META}/Showcase - Minting.mp4`, "A 3D sports car is positioned inside the hall", { ss: 208.5, t: 9, crop: "1500:844:418:146", max: META_MAX, at: 4 }), "half", "Mint · 3D model"),
+      vid(loop(`${META}/Showcase - Import Images.mp4`, "An NFT already in the visitor's wallet stands in the lobby at wall height", { ss: 74, t: 12, crop: "720:380:246:74", max: 720, at: 4 }), "full", "Import · an NFT from a connected wallet"),
+    ],
+    credits: credits({
+      Type: "Personal project, prototype on a test network",
+      Stack: "Unity, Photon PUN, Solidity (ERC-721), IPFS, Firebase",
+    }),
+  },
+  {
+    slug: "interactive-ar-nfts",
+    title: "Interactive AR NFTs",
+    client: "Personal",
+    year: 2022,
+    types: ["exploration"],
+    order: 2,
+    related: ["otlw"],
+    role: "3D, web viewer and smart contract development",
+    summary:
+      "An NFT collection on OpenSea you can park in your driveway. Built on the OTLW cars, each NFT carries an AR button: tap it and the model opens at full size in the phone's own AR viewer, on Android and iOS, with no app to install.",
+    cover: clip(
+      compose(
+        [
+          { src: `${AR}/Screen_Recording_20220217-132525_Google.mp4`, ss: 20, crop: "480:800:0:60" },
+          { src: `${AR}/Screen_Recording_20220217-133539_Google.mp4`, ss: 33, crop: "480:760:0:60" },
+          { src: `${AR}/showcase.mp4`, ss: 17.2 },
+        ],
+        { t: 5.6, ...VERT3 },
+      ),
+      "Three phone screens: browsing the collection on OpenSea, the car placed in a courtyard, and walking around it",
+      { at: 2 },
+    ),
+    card: [`${AR}/export/1.jpg`, "A black Honda NSX racer standing in a courtyard in augmented reality", 0.5, 0.55],
+    gallery: [
+      text("One viewer, every token. The NFT points to a small web page stored on IPFS. It reads the token's number from the URL, loads that car, and hands it to the AR viewer already built into the phone."),
+      img(path.join(LAB, "ar-viewer.png"), "Diagram: the tokenId in the URL selects the image, the GLB model for Android and the USDZ model for iOS", "full", "How a token becomes a car"),
+      text("OTLW #004, parked in a courtyard. Captured on a phone."),
+      ...[
+        [1, "The black car standing between a fence and a wall, its footprint outlined on the paving"],
+        [2, "The car's nose and pop-up headlights up close"],
+        [6, "The car seen head-on in a covered driveway"],
+        [3, "A white front wheel against the paving"],
+        [7, "The exposed rear engine bay with red intakes"],
+        [8, "The rear wheel, exhaust pipes and wing struts"],
+      ].map(([n, alt]) => img(`${AR}/export/${n}.jpg`, alt, "third")),
+    ],
+    credits: credits({
+      Type: "Personal project",
+      Stack: "Blender, JavaScript, Solidity (ERC-721), IPFS, OpenSea, Scene Viewer, AR Quick Look",
+    }),
+  },
+  {
+    slug: "otlw",
+    title: "OTLW",
+    client: "Personal",
+    year: 2022,
+    types: ["image"],
+    related: ["interactive-ar-nfts"],
+    role: "Concept, modelling, texturing, rendering",
+    summary:
+      "An NFT collection of Honda NSXs reimagined as outlaw racers from the future. One car, rebuilt again and again with new bodywork, liveries and worlds. Modelled and rendered in Blender, textured in Substance Painter.",
+    cover: clip(
+      video(path.join(LAB, "otlw-loop.mp4")),
+      "The same NSX racer changes livery, bodywork and setting",
+      { at: 0.1 },
+    ),
+    card: [otlw("f-24.jpg"), "A white NSX racer in front of a glowing red sun", 0.5, 0.6],
+    gallery: [
+      img(otlw("f-7.png"), "A red NSX with a roof box under a concrete flyover", "half"),
+      img(otlw("f-7-clay.png"), "The same scene as an untextured clay render", "half"),
+      text("The base car stays the same. Wings, wheels, lights and panels get swapped, then each build is painted and given a place to live."),
+      img(otlw("f-9.jpg"), "A black NSX with white wheels on a Japanese shopping street", "full"),
+      img(otlw("f-6.png"), "A purple NSX in snow and purple heather beneath a mountain", "third"),
+      img(otlw("f-2.png"), "A red wide-body NSX on snow with red grass", "third"),
+      img(otlw("f-1.png"), "A black NSX with white wheels in a pale studio", "third"),
+      text("One livery through a day, from clay to midnight."),
+      img(otlw("f-14-clay.jpg"), "Clay render of the car on a rooftop at sunset", "third"),
+      img(otlw("f-15.jpg"), "The No Good livery on a wet rooftop at pink sunset", "third"),
+      img(otlw("f-14.jpg"), "The No Good livery at night in front of a city skyline", "third"),
+      img(otlw("f-11.jpg"), "A blue and yellow camouflage livery in a white set", "half"),
+      img(otlw("f-12.jpg"), "A green camouflage livery in a white set", "half"),
+      img(otlw("f-26.jpg"), "A white NSX with Japanese lettering against a red sun on black", "half"),
+      img(otlw("f-28.jpg"), "The same car and red sun on white", "half"),
+    ],
+    credits: credits({ Type: "Personal project", Tools: "Blender, Substance Painter" }),
   },
 ];
 
@@ -766,6 +930,10 @@ const KINDS = {
   "narrative-driven-exploration": "Personal",
   blobit: "Desktop App",
   bananafarm: "Render Farm",
+  "mixed-reality-home": "VR Experience",
+  "metaverse-prototype": "Realtime Experience",
+  "interactive-ar-nfts": "AR Experience",
+  otlw: "Personal",
 };
 
 const FINAL_WORKS = WORKS.filter((w) => !MERGED[w.slug]).map((w) => {
@@ -837,8 +1005,14 @@ function buildWork(w, i) {
     workTypes: w.types.map((t) =>
       member({ _type: "reference", _ref: `seed-workType-${t}` }),
     ),
+    ...(w.order !== undefined && { order: w.order }),
     role: w.role,
     summary: w.summary,
+    ...(w.related && {
+      relatedWorks: w.related.map((id) =>
+        member({ _type: "reference", _ref: `work-${id}` }),
+      ),
+    }),
     ...(w.externalLink && { externalLink: w.externalLink }),
     ...(w.productLinks && {
       isProduct: true,
@@ -973,7 +1147,14 @@ async function main() {
     OVERWRITE ? p.set(fields) : p.setIfMissing(fields);
 
   const tx = client.transaction();
-  resolve(works, refs).forEach(put);
+  if (FIELDS)
+    // Set just these fields, so everything else edited in Studio stays.
+    resolve(works, refs).forEach((doc) =>
+      tx.patch(doc._id, (p) =>
+        p.set(Object.fromEntries(FIELDS.map((k) => [k, doc[k]]))),
+      ),
+    );
+  else resolve(works, refs).forEach(put);
   if (ONLY) {
     const result = await tx.commit();
     console.log(`Done: ${result.results.length} works.`);

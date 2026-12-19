@@ -100,6 +100,12 @@ Where these conflict with the plan, **these win**.
 - Categories are Motion, Image, Agents / Pipelines, Tools / Systems and Lab (empty, so hidden for now). Commercial, Spec and Personal are gone; Personal Works is now Motion Explorations (Personal), under Motion.
 - Each work has an optional order number: within a category, numbered works come first (0, 1, 2...), the rest follow by name. Replaces the Studio drag order.
 
+### R13 — 2026-12-19: Advanced Motion examples
+- The demo-brand test videos and the grey template specimens are gone. The cover and the first row are six scenes made from day-dream carousels, and six more are made from public brand websites (Nike, NASA, IKEA, Porsche, Nintendo, Apple), marked as unofficial. Twelve videos, twelve templates, no repeats.
+
+### R14 — 2026-12-19: Lab works, OTLW
+- Lab has its first works, so its filter shows: Mixed Reality Home, Metaverse Prototype, Interactive AR NFTs (ordered 0 to 2). OTLW is a personal work under Image; it and Interactive AR NFTs are each other's related work.
+
 ---
 
 ## Phase 1 — Foundation
